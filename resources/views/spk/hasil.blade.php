@@ -1,191 +1,191 @@
 @extends('layouts.skote')
-@section('title', 'Milestone 05: Hasil Perangkingan & Sensitivitas')
+@section('title', '05 — Hasil Perangkingan & Analisis Sensitivitas')
 
 @section('content')
 @php
-    $alternatifs = \App\Models\Alternatif::with('penilaians')->get();
-    $pembagi = [];
-    foreach ($kriterias as $k) {
-        $vals = $alternatifs->map(fn($a) => (float) ($a->penilaians->firstWhere('kriteria_id', $k->id)->nilai ?? 0));
-        $pembagi[$k->id] = max($vals->max(), 0.0001);
-    }
-
-    $ranking = $alternatifs->map(function ($alt) use ($kriterias, $pembagi) {
-        $pMap = $alt->penilaians->keyBy('kriteria_id');
-        $norm = [];
-        $skor = 0;
-        foreach ($kriterias as $k) {
-            $x = (float) ($pMap[$k->id]->nilai ?? 0);
-            $r = $x / $pembagi[$k->id];
-            $norm[$k->kode] = $r;
-            $skor += $r * (float) $k->bobot;
-        }
-        return [
-            'kode'  => $alt->kode,
-            'nama'  => $alt->nama,
-            'kelas' => $alt->kelas,
-            'norm'  => $norm,
-            'skor'  => $skor,
-        ];
-    })->sortByDesc('skor')->values();
+    $hasil = $hasilSaw['hasil'];
+    $topThree = $hasil->take(3);
 @endphp
 
-<!-- Top 3 Kandidat Terbaik -->
-<div class="row mb-3">
-    @foreach($ranking->take(3) as $idx => $top)
+<div class="ed-page-header">
+    <div>
+        <div class="ed-eyebrow-script">Tahap Kelima</div>
+        <h1 class="ed-display-title">Hasil Perangkingan &amp; Analisis Sensitivitas</h1>
+        <p class="ed-subtitle mb-0">
+            Rekomendasi peringkat akhir berdasarkan integrasi pembobotan AHP dan metode SAW, dilengkapi simulator perubahan bobot untuk pengujian sensitivitas keputusan.
+        </p>
+    </div>
+
+    <a href="{{ route('spk.hasil.export') }}" class="btn-olive">
+        <i class="bx bx-spreadsheet fs-5"></i> Unduh Laporan Excel (.xlsx)
+    </a>
+</div>
+
+<!-- Top 3 Podium Cards -->
+<div class="row g-4 mb-4">
+    @foreach($topThree as $idx => $top)
         <div class="col-md-4">
-            <div class="card mb-0" style="{{ $idx === 0 ? 'border: 1.5px solid var(--spk-camel) !important;' : '' }}">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="badge {{ $idx === 0 ? 'bg-dark' : 'bg-light text-dark border' }}">
-                            Peringkat #{{ $idx + 1 }}
+            <div class="ed-card h-100 mb-0" style="{{ $idx === 0 ? 'border-color: var(--ed-olive); border-width: 1.5px;' : '' }}">
+                <div class="ed-card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="ed-pill {{ $idx === 0 ? 'ed-pill-sage' : 'ed-pill-stone' }}">
+                            Peringkat #{{ $top['rank'] }}
                         </span>
-                        <span class="fw-bold" style="color: var(--spk-camel);">{{ number_format($top['skor'], 4) }}</span>
+                        <span class="fs-4 fw-semibold num-tabular" style="color: var(--ed-olive);">
+                            {{ number_format($top['skor'], 4) }}
+                        </span>
                     </div>
-                    <h6 class="fw-bold mb-1">{{ $top['nama'] }}</h6>
-                    <div class="small text-muted">{{ $top['kode'] }} • {{ $top['kelas'] }}</div>
+                    <div>
+                        <div class="fw-semibold fs-6 mb-1">{{ $top['nama'] }}</div>
+                        <div class="small text-muted">{{ $top['kode'] }} &bull; {{ $top['kelas'] }}</div>
+                    </div>
                 </div>
             </div>
         </div>
     @endforeach
 </div>
 
-<!-- Simulator Analisis Sensitivitas Bobot (Ketentuan Evaluasi FP SPK) -->
-<div class="card mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
+<!-- Sensitivity Simulator -->
+<div class="ed-card">
+    <div class="ed-card-header">
         <div>
-            <h5 class="card-title mb-0">Simulator Analisis Sensitivitas Bobot Kriteria</h5>
-            <small class="text-muted">Ubah salah satu bobot untuk mengamati pergeseran peringkat (total bobot otomatis dinormalisasi agar tetap = 1.0000)</small>
+            <h2 class="ed-card-title">Simulator Analisis Sensitivitas Bobot</h2>
+            <small class="text-muted">Geser bobot kriteria di bawah ini untuk mengamati perubahan peringkat secara langsung ($\sum w_j = 1.0000$)</small>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-editorial" id="btnResetSens">Reset Bobot AHP Asli</button>
+        <button type="button" id="btnResetSim" class="btn-editorial-outline">
+            <i class="bx bx-reset"></i> Kembalikan Bobot AHP
+        </button>
     </div>
-    <div class="card-body">
+    <div class="ed-card-body">
         <div class="row g-3">
             @foreach($kriterias as $k)
-                <div class="col-md">
-                    <label class="form-label small fw-bold">{{ $k->kode }} — {{ $k->nama }}</label>
-                    <input type="number" step="0.01" min="0.01" max="0.99"
-                           class="form-control form-control-sm sens-input"
-                           data-kode="{{ $k->kode }}"
-                           data-default="{{ number_format($k->bobot, 4, '.', '') }}"
-                           value="{{ number_format($k->bobot, 4, '.', '') }}">
+                <div class="col-md-4 col-xl">
+                    <div class="p-3 border" style="background-color: var(--ed-alabaster); border-color: var(--ed-border) !important;">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <strong>{{ $k->kode }}</strong>
+                            <span class="num-tabular fw-semibold" id="sim-label-{{ $k->id }}">{{ number_format($k->bobot, 4) }}</span>
+                        </div>
+                        <div class="small text-muted text-truncate mb-2">{{ $k->nama }}</div>
+                        <input type="range"
+                               class="form-range sim-slider"
+                               data-id="{{ $k->id }}"
+                               data-default="{{ number_format($k->bobot, 4, '.', '') }}"
+                               min="0.01"
+                               max="1.00"
+                               step="0.01"
+                               value="{{ number_format($k->bobot, 4, '.', '') }}">
+                    </div>
                 </div>
             @endforeach
-        </div>
-        <div class="mt-2 small text-muted" id="sensInfo">
-            Bobot Aktif Ternormalisasi: <strong>1.0000</strong>
         </div>
     </div>
 </div>
 
-<!-- Tabel Perangkingan Lengkap & Export Excel -->
-<div class="card">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div>
-            <h5 class="card-title mb-0">Hasil Pemeringkatan Akhir Siswa Eligible SNBP (132 Siswa)</h5>
-            <small class="text-muted">Urutan berdasarkan nilai preferensi akhir (Vi) metode Hybrid AHP–SAW</small>
-        </div>
-        <div class="d-flex gap-2">
-            <select id="filterKelas" class="form-select form-select-sm" style="width: 200px;">
-                <option value="">Semua Kelas / Jurusan</option>
-                @foreach($daftarKelas as $kelas)
-                    <option value="{{ $kelas }}">{{ $kelas }}</option>
+<!-- Ranking Table -->
+<div class="ed-card">
+    <div class="ed-card-header">
+        <h2 class="ed-card-title">Tabel Perangkingan Lengkap</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <select id="filterKelas" class="form-select form-select-sm" style="min-width: 190px;">
+                <option value="">Semua Kelas / Kategori</option>
+                @foreach($daftarKelas as $kls)
+                    <option value="{{ $kls }}">{{ $kls }}</option>
                 @endforeach
             </select>
-            <a href="{{ route('spk.hasil.export') }}" class="btn btn-primary btn-sm text-nowrap">
-                <i class="bx bxs-file-export me-1"></i> Export Laporan Excel (4 Sheet)
-            </a>
+            <input type="text" id="searchSiswa" class="form-control form-control-sm" placeholder="Cari kode atau nama..." style="min-width: 220px;">
         </div>
     </div>
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle" id="tabelHasil">
-                <thead>
-                    <tr>
-                        <th width="8%" class="text-center">Rank Asli</th>
-                        <th width="10%" class="text-center">Rank Simulasi</th>
-                        <th width="9%">Kode</th>
-                        <th>Nama Siswa</th>
-                        <th width="15%">Kelas</th>
-                        <th width="13%" class="text-end">Skor Asli (Vi)</th>
-                        <th width="13%" class="text-end">Skor Simulasi</th>
-                    </tr>
-                </thead>
-                <tbody id="bodyHasil"></tbody>
-            </table>
-        </div>
+    <div class="table-responsive" style="max-height: 620px;">
+        <table class="table-editorial" id="tableRanking">
+            <thead class="sticky-top">
+                <tr>
+                    <th width="10%" class="text-center">Rank Asli</th>
+                    <th width="11%" class="text-center">Rank Simulasi</th>
+                    <th width="9%">Kode</th>
+                    <th>Nama Alternatif</th>
+                    <th width="18%">Kelas / Kategori</th>
+                    <th width="13%" class="text-end">Skor Asli</th>
+                    <th width="14%" class="text-end">Skor Simulasi</th>
+                </tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+        </table>
     </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-const rawRanking = @json($ranking);
+const rawHasil = @json($hasil->values());
+const kriterias = @json($kriterias->values());
 
 function renderRanking() {
-    const inputs = document.querySelectorAll('.sens-input');
-    let rawWeights = {};
-    let sumW = 0;
+    const sliders = Array.from(document.querySelectorAll('.sim-slider'));
+    const rawMap = {};
+    let totalRaw = 0;
 
-    inputs.forEach(inp => {
-        const val = Math.max(parseFloat(inp.value) || 0, 0.0001);
-        rawWeights[inp.dataset.kode] = val;
-        sumW += val;
+    sliders.forEach(s => {
+        const val = parseFloat(s.value) || 0;
+        rawMap[s.dataset.id] = val;
+        totalRaw += val;
     });
 
-    let normWeights = {};
-    let labelParts = [];
-    for (const [kode, val] of Object.entries(rawWeights)) {
-        normWeights[kode] = val / sumW;
-        labelParts.push(`${kode}: ${(normWeights[kode] * 100).toFixed(1)}%`);
-    }
-
-    document.getElementById('sensInfo').innerHTML =
-        `Bobot Ternormalisasi (W = 1.0000$): <strong>${labelParts.join(' | ')}</strong>`;
-
-    // Hitung skor simulasi
-    const simulated = rawRanking.map((item, idx) => {
-        let simScore = 0;
-        for (const [kode, w] of Object.entries(normWeights)) {
-            simScore += (item.norm[kode] || 0) * w;
-        }
-        return { ...item, origRank: idx + 1, simScore };
+    const normWeights = {};
+    kriterias.forEach(k => {
+        const w = totalRaw > 0 ? Number((rawMap[k.id] / totalRaw).toFixed(4)) : 0;
+        normWeights[k.id] = w;
+        const lbl = document.getElementById(`sim-label-${k.id}`);
+        if (lbl) lbl.textContent = w.toFixed(4);
     });
 
-    const sortedSim = [...simulated].sort((a, b) => b.simScore - a.simScore);
-    const simRankMap = {};
-    sortedSim.forEach((item, idx) => { simRankMap[item.kode] = idx + 1; });
+    const simulated = rawHasil.map(item => {
+        let simSkor = 0;
+        kriterias.forEach(k => {
+            const rVal = Number(Number(item.norm[k.id] || 0).toFixed(4));
+            simSkor += Number((rVal * normWeights[k.id]).toFixed(4));
+        });
+        return {
+            ...item,
+            simSkor: Number(simSkor.toFixed(4))
+        };
+    });
 
-    const selectedKelas = document.getElementById('filterKelas').value;
-    const tbody = document.getElementById('bodyHasil');
+    simulated.sort((a, b) => b.simSkor - a.simSkor);
+    simulated.forEach((item, idx) => item.simRank = idx + 1);
+
+    const kelasFilter = document.getElementById('filterKelas').value.toLowerCase();
+    const queryFilter = document.getElementById('searchSiswa').value.toLowerCase();
+    const tbody = document.getElementById('rankingBody');
     tbody.innerHTML = '';
 
     simulated.forEach(item => {
-        if (selectedKelas && item.kelas !== selectedKelas) return;
-        const sRank = simRankMap[item.kode];
-        const diff = item.origRank - sRank;
-        const diffBadge = diff > 0
-            ? `<span class="badge bg-success ms-1">▲${diff}</span>`
-            : (diff < 0 ? `<span class="badge bg-danger ms-1">▼${Math.abs(diff)}</span>` : '');
+        if (kelasFilter && item.kelas.toLowerCase() !== kelasFilter) return;
+        if (queryFilter && !item.nama.toLowerCase().includes(queryFilter) && !item.kode.toLowerCase().includes(queryFilter)) return;
 
-        tbody.innerHTML += `
-            <tr>
-                <td class="text-center fw-bold">#${item.origRank}</td>
-                <td class="text-center">#${sRank} ${diffBadge}</td>
-                <td class="fw-bold">${item.kode}</td>
-                <td>${item.nama}</td>
-                <td><span class="badge bg-light text-dark border">${item.kelas}</span></td>
-                <td class="text-end fw-bold">${item.skor.toFixed(4)}</td>
-                <td class="text-end" style="color: var(--spk-camel); font-weight: 600;">${item.simScore.toFixed(4)}</td>
-            </tr>
+        const diff = item.rank - item.simRank;
+        let diffBadge = '';
+        if (diff > 0) diffBadge = `<span class="text-success small ms-1">▲${diff}</span>`;
+        else if (diff < 0) diffBadge = `<span class="text-danger small ms-1">▼${Math.abs(diff)}</span>`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="text-center num-tabular fw-semibold">#${item.rank}</td>
+            <td class="text-center num-tabular">#${item.simRank}${diffBadge}</td>
+            <td class="fw-semibold">${item.kode}</td>
+            <td>${item.nama}</td>
+            <td><span class="ed-pill ed-pill-stone">${item.kelas}</span></td>
+            <td class="text-end num-tabular">${Number(item.skor).toFixed(4)}</td>
+            <td class="text-end num-tabular fw-semibold" style="color: var(--ed-olive);">${item.simSkor.toFixed(4)}</td>
         `;
+        tbody.appendChild(tr);
     });
 }
 
-document.querySelectorAll('.sens-input').forEach(el => el.addEventListener('input', renderRanking));
+document.querySelectorAll('.sim-slider').forEach(s => s.addEventListener('input', renderRanking));
 document.getElementById('filterKelas').addEventListener('change', renderRanking);
-document.getElementById('btnResetSens').addEventListener('click', () => {
-    document.querySelectorAll('.sens-input').forEach(el => { el.value = el.dataset.default; });
+document.getElementById('searchSiswa').addEventListener('input', renderRanking);
+document.getElementById('btnResetSim').addEventListener('click', () => {
+    document.querySelectorAll('.sim-slider').forEach(s => s.value = s.dataset.default);
     renderRanking();
 });
 

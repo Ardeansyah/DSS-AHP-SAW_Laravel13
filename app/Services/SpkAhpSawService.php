@@ -9,16 +9,21 @@ use App\Models\Kriteria;
 class SpkAhpSawService
 {
     private const RI_TABLE = [
-        1 => 0.00,
-        2 => 0.00,
-        3 => 0.58,
-        4 => 0.90,
-        5 => 1.12,
-        6 => 1.24,
-        7 => 1.32,
-        8 => 1.41,
-        9 => 1.45,
+        1  => 0.00,
+        2  => 0.00,
+        3  => 0.58,
+        4  => 0.90,
+        5  => 1.12,
+        6  => 1.24,
+        7  => 1.32,
+        8  => 1.41,
+        9  => 1.45,
         10 => 1.49,
+        11 => 1.51,
+        12 => 1.48,
+        13 => 1.56,
+        14 => 1.57,
+        15 => 1.59,
     ];
 
     public function hitungAhp(bool $simpanBobot = false): array
@@ -43,7 +48,6 @@ class SpkAhpSawService
 
         $comparisons = AhpComparison::all()->keyBy(fn($c) => $c->kriteria_1_id . '-' . $c->kriteria_2_id);
 
-        // 1. Susun matriks perbandingan berpasangan (4 desimal)
         $matrix = [];
         foreach ($kriterias as $i => $k1) {
             foreach ($kriterias as $j => $k2) {
@@ -59,7 +63,6 @@ class SpkAhpSawService
             }
         }
 
-        // 2. Hitung jumlah tiap kolom (4 desimal)
         $colSums = [];
         foreach ($kriterias as $k2) {
             $sum = 0.0;
@@ -69,7 +72,6 @@ class SpkAhpSawService
             $colSums[$k2->id] = round($sum, 4);
         }
 
-        // 3. Normalisasi matriks & rata-rata baris -> Bobot Prioritas (4 desimal)
         $normMatrix = [];
         $weights = [];
         foreach ($kriterias as $k1) {
@@ -87,7 +89,6 @@ class SpkAhpSawService
             }
         }
 
-        // 4. Uji Konsistensi (Weighted Sum -> Consistency Vector -> Lambda Max -> CI -> CR)
         $lambdaSum = 0.0;
         foreach ($kriterias as $k1) {
             $ws = 0.0;
@@ -99,7 +100,7 @@ class SpkAhpSawService
 
         $lambdaMax = round($lambdaSum / $n, 4);
         $ci = $n > 1 ? round(($lambdaMax - $n) / ($n - 1), 4) : 0.0;
-        $ri = self::RI_TABLE[$n] ?? 1.12;
+        $ri = self::RI_TABLE[$n] ?? ($n > 2 ? round(1.98 * ($n - 2) / $n, 4) : 0.0);
         $cr = $ri > 0 ? round($ci / $ri, 4) : 0.0;
 
         return [
@@ -121,7 +122,6 @@ class SpkAhpSawService
         $kriterias = Kriteria::orderBy('id')->get();
         $alternatifs = Alternatif::with('penilaians')->orderBy('id')->get();
 
-        // Pembagi Max (Benefit) atau Min (Cost) dibulatkan 4 desimal
         $pembagi = [];
         foreach ($kriterias as $k) {
             $vals = $alternatifs->map(function ($alt) use ($k) {
@@ -136,7 +136,6 @@ class SpkAhpSawService
             }
         }
 
-        // Normalisasi R_ij (4 desimal) & Nilai Preferensi V_i (4 desimal)
         $hasil = $alternatifs->map(function ($alt) use ($kriterias, $pembagi) {
             $pMap = $alt->penilaians->keyBy('kriteria_id');
             $raw = [];

@@ -22,7 +22,7 @@ class SpkController extends Controller
         protected MilestoneGatekeeper $gatekeeper
     ) {}
 
-    // MILESTONE 01: Kriteria
+    // MILESTONE 01: Kriteria (Bebas tanpa batas jumlah)
     public function kriteria()
     {
         $kriterias = Kriteria::orderBy('id')->get();
@@ -33,24 +33,29 @@ class SpkController extends Controller
 
     public function storeKriteria(Request $request)
     {
+        $request->merge([
+            'kode' => mb_strtoupper(trim((string) $request->input('kode')), 'UTF-8'),
+        ]);
+
         $data = $request->validate([
-            'kode'    => 'required|string|max:10|unique:kriterias,kode',
-            'nama'    => 'required|string|max:100',
+            'kode'    => 'required|string|max:15|unique:kriterias,kode',
+            'nama'    => 'required|string|max:120',
             'atribut' => 'required|in:benefit,cost',
         ]);
 
         Kriteria::create($data);
         $this->gatekeeper->getState();
 
-        return back()->with('success', 'Kriteria berhasil ditambahkan.');
+        return back()->with('success', "Kriteria {$data['kode']} berhasil ditambahkan.");
     }
 
     public function destroyKriteria(Kriteria $kriteria)
     {
+        $kode = $kriteria->kode;
         $kriteria->delete();
         $this->gatekeeper->getState();
 
-        return back()->with('success', 'Kriteria dihapus dan status milestone diperbarui.');
+        return back()->with('success', "Kriteria {$kode} berhasil dihapus.");
     }
 
     // MILESTONE 02: Pembobotan AHP & Uji Konsistensi
@@ -83,20 +88,21 @@ class SpkController extends Controller
 
         if ($hasilAhp['cr'] <= 0.10) {
             return redirect()->route('spk.alternatif')
-                ->with('success', sprintf('Matriks AHP KONSISTEN (CR = %.4f ≤ 0.10). Milestone 03 kini terbuka!', $hasilAhp['cr']));
+                ->with('success', sprintf('Matriks AHP Konsisten (CR = %.4f ≤ 0.10). Tahap Data Alternatif kini terbuka.', $hasilAhp['cr']));
         }
 
-        return back()->with('error', sprintf('Matriks AHP TIDAK KONSISTEN (CR = %.4f > 0.10). Sesuaikan nilai perbandingan agar Milestone 03 terbuka.', $hasilAhp['cr']));
+        return back()->with('error', sprintf('Matriks AHP Belum Konsisten (CR = %.4f > 0.10). Sesuaikan nilai perbandingan agar CR ≤ 0.10.', $hasilAhp['cr']));
     }
 
-    // MILESTONE 03: Data Alternatif & Matriks Penilaian
+    // MILESTONE 03: Data Alternatif & Matriks Penilaian (Bebas jumlah & reminder nilai kosong)
     public function alternatif()
     {
         $kriterias = Kriteria::orderBy('id')->get();
         $alternatifs = Alternatif::with('penilaians')->orderBy('id')->get();
         $state = $this->gatekeeper->getState();
+        $reminder = $this->gatekeeper->getAlternatifReminder();
 
-        return view('spk.alternatif', compact('kriterias', 'alternatifs', 'state'));
+        return view('spk.alternatif', compact('kriterias', 'alternatifs', 'state', 'reminder'));
     }
 
     public function importExcel(Request $request)
@@ -108,12 +114,12 @@ class SpkController extends Controller
 
         $totalBaru = Alternatif::count();
 
-        return back()->with('success', "Dataset alternatif berhasil di-reset dan diganti dengan {$totalBaru} data baru dari file Excel. Klik \"Validasi Data & Buka Milestone 04\" untuk melanjutkan.");
+        return back()->with('success', "Dataset berhasil diperbarui dengan {$totalBaru} alternatif dari file Excel.");
     }
 
     public function downloadTemplate()
     {
-        return Excel::download(new TemplatePenilaianExport, 'Template_Penilaian_SNBP_SMKN8.xlsx');
+        return Excel::download(new TemplatePenilaianExport, 'Template_Input_Alternatif.xlsx');
     }
 
     public function validasiAlternatif()
@@ -156,7 +162,7 @@ class SpkController extends Controller
         });
 
         return redirect()->route('spk.kriteria')
-            ->with('success', 'Sistem berhasil di-reset ke kondisi awal. Silakan mulai dari Milestone 01.');
+            ->with('success', 'Sistem berhasil diatur ulang ke kondisi awal.');
     }
 
     public function finalisasiSaw()
@@ -164,7 +170,7 @@ class SpkController extends Controller
         $this->gatekeeper->completeSawCalculation();
 
         return redirect()->route('spk.hasil')
-            ->with('success', 'Perhitungan SAW berhasil difinalisasi. Milestone 05 kini terbuka!');
+            ->with('success', 'Perhitungan SAW selesai difinalisasi. Hasil perangkingan kini terbuka.');
     }
 
     // MILESTONE 05: Hasil Akhir, Evaluasi & Analisis Sensitivitas
@@ -179,6 +185,6 @@ class SpkController extends Controller
 
     public function exportExcel()
     {
-        return Excel::download(new HasilSpkExport, 'Hasil_SPK_SNBP_SMKN8_Surabaya.xlsx');
+        return Excel::download(new HasilSpkExport, 'Hasil_Perangkingan_SPK_AHP_SAW.xlsx');
     }
 }
