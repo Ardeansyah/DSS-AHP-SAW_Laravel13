@@ -89,9 +89,9 @@ class MilestoneGatekeeper
             ->where('nilai', '<=', 0)
             ->count();
 
-        if ($belumDiisi > 0) {
-            return ['ok' => false, 'message' => "Terdapat {$belumDiisi} sel nilai Rapor/Kejuruan/TKA yang masih bernilai 0. Silakan lengkapi via input atau import Excel."];
-        }
+      //  if ($belumDiisi > 0) {
+          //  return ['ok' => false, 'message' => "Terdapat {$belumDiisi} sel nilai Rapor/Kejuruan/TKA yang masih bernilai 0. Silakan lengkapi via input atau import Excel."];
+        //}
 
         DB::table('spk_states')->where('id', $state->id)->update([
             'm3_alternatif_tervalidasi' => true,
