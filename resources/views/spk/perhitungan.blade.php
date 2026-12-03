@@ -1,95 +1,88 @@
 @extends('layouts.skote')
-@section('title', 'Milestone 04: Normalisasi & Perhitungan SAW')
+@section('title', '04 — Perhitungan & Normalisasi SAW')
 
 @section('content')
 @php
-    $kriterias = \App\Models\Kriteria::orderBy('id')->get();
-    $alternatifs = \App\Models\Alternatif::with('penilaians')->orderBy('id')->get();
-
-    // Hitung pembagi Max/Min tiap kriteria untuk transparansi tahap SAW
-    $pembagi = [];
-    foreach ($kriterias as $k) {
-        $vals = $alternatifs->map(fn($a) => (float) ($a->penilaians->firstWhere('kriteria_id', $k->id)->nilai ?? 0));
-        $pembagi[$k->id] = $k->atribut === 'benefit' ? max($vals->max(), 0.0001) : max($vals->min(), 0.0001);
-    }
+    $kriterias = $hasilSaw['kriterias'];
+    $pembagi   = $hasilSaw['pembagi'];
+    $hasil     = $hasilSaw['hasil'];
 @endphp
 
-<div class="card mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
+<div class="ed-page-header">
     <div>
+        <div class="ed-eyebrow-script">Tahap Keempat</div>
+        <h1 class="ed-display-title">Perhitungan Simple Additive Weighting</h1>
+        <p class="ed-subtitle mb-0">
+            Penelusuran matriks keputusan ($X$), matriks ternormalisasi ($R_{ij}$), dan perkalian terbobot ($V_i = \sum w_j r_{ij}$) dengan presisi standar 4 angka di belakang koma.
+        </p>
     </div>
-    <form action="{{ route('spk.perhitungan.finalisasi') }}" method="POST">
+
+    <form action="{{ route('spk.perhitungan.finalisasi') }}" method="POST" class="m-0">
         @csrf
-        <button type="submit" class="btn btn-primary px-4">
-            <i class="bx bx-check-double me-1"></i> Finalisasi Perhitungan &amp; Buka Milestone 05
+        <button type="submit" class="btn-olive">
+            Finalisasi &amp; Lihat Hasil Akhir <i class="bx bx-right-arrow-alt fs-5"></i>
         </button>
     </form>
 </div>
-<div class="card-body">
-    <div class="alert border" style="background: var(--spk-canvas);">
-        <strong>Nilai Pembagi Maksimum (max <i>X<sub>j</sub></i>) Tiap Kriteria Benefit:</strong>
-        <div class="d-flex flex-wrap gap-4 mt-2 small">
+
+<div class="ed-card">
+    <div class="ed-card-header">
+        <h2 class="ed-card-title">Parameter Pembagi &amp; Bobot Kriteria</h2>
+        <span class="small text-muted">Benefit: $r_{ij} = x_{ij} / \max(x_j)$ &nbsp;|&nbsp; Cost: $r_{ij} = \min(x_j) / x_{ij}$</span>
+    </div>
+    <div class="ed-card-body">
+        <div class="row g-3">
             @foreach($kriterias as $k)
-                <div>
-                    <span class="badge bg-dark">{{ $k->kode }}</span>
-                    Max = <strong>{{ number_format($pembagi[$k->id], 2) }}</strong> |
-                    Bobot (<i>w</i>) = <strong>{{ number_format($k->bobot, 4) }}</strong>
+                <div class="col-6 col-md-4 col-xl">
+                    <div class="p-3 border h-100" style="background-color: var(--ed-alabaster); border-color: var(--ed-border) !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold">{{ $k->kode }}</span>
+                            <span class="ed-pill {{ $k->atribut === 'benefit' ? 'ed-pill-sage' : 'ed-pill-amber' }}">{{ $k->atribut }}</span>
+                        </div>
+                        <div class="small text-muted text-truncate mb-2">{{ $k->nama }}</div>
+                        <div class="d-flex justify-content-between small num-tabular pt-2 border-top">
+                            <span>{{ $k->atribut === 'cost' ? 'Min' : 'Max' }}: <strong>{{ number_format($pembagi[$k->id] ?? 0, 4) }}</strong></span>
+                            <span>Bobot: <strong>{{ number_format($k->bobot, 4) }}</strong></span>
+                        </div>
+                    </div>
                 </div>
             @endforeach
         </div>
     </div>
-    <div class="card-body">
-        <div class="alert border" style="background: var(--spk-canvas);">
-            <strong>Nilai Pembagi Maksimum ($\max X_j$) Tiap Kriteria Benefit:</strong>
-            <div class="d-flex flex-wrap gap-4 mt-2 small">
-                @foreach($kriterias as $k)
-                    <div>
-                        <span class="badge bg-dark">{{ $k->kode }}</span>
-                        Max = <strong>{{ number_format($pembagi[$k->id], 2) }}</strong> |
-                        Bobot (W) = <strong>{{ number_format($k->bobot, 4) }}</strong>
-                    </div>
-                @endforeach
-            </div>
-        </div>
+</div>
 
-        <div class="table-responsive" style="max-height: 560px;">
-            <table class="table table-bordered table-sm align-middle">
-                <thead class="sticky-top">
-                    <tr>
-                        <th rowspan="2">Kode</th>
-                        <th rowspan="2">Nama Siswa</th>
-                        <th colspan="{{ $kriterias->count() }}" class="text-center">Matriks Normalisasi</th>
-                        <th rowspan="2" class="text-end">Skor Preferensi</th>
-                    </tr>
-                    <tr>
-                        @foreach($kriterias as $k)
-                            <th class="text-center">{{ $k->kode }}</th>
-                        @endforeach
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($alternatifs as $alt)
-                        @php
-                            $pMap = $alt->penilaians->keyBy('kriteria_id');
-                            $totalV = 0;
-                        @endphp
-                        <tr>
-                            <td class="fw-bold">{{ $alt->kode }}</td>
-                            <td>{{ $alt->nama }}</td>
-                            @foreach($kriterias as $k)
-                                @php
-                                    $x = (float) ($pMap[$k->id]->nilai ?? 0);
-                                    $r = $k->atribut === 'benefit' ? ($x / $pembagi[$k->id]) : ($pembagi[$k->id] / max($x, 0.0001));
-                                    $totalV += $r * (float) $k->bobot;
-                                @endphp
-                                <td class="text-center">{{ number_format($r, 4) }}</td>
-                            @endforeach
-                            <td class="text-end fw-bold" style="color: var(--spk-obsidian);">{{ number_format($totalV, 4) }}</td>
-                        </tr>
+<div class="ed-card">
+    <div class="ed-card-header">
+        <h2 class="ed-card-title">Matriks Ternormalisasi ($R$) &amp; Nilai Preferensi ($V_i$)</h2>
+        <span class="ed-pill ed-pill-stone num-tabular">{{ $hasil->count() }} Alternatif Dihitung</span>
+    </div>
+    <div class="table-responsive" style="max-height: 580px;">
+        <table class="table-editorial">
+            <thead class="sticky-top">
+                <tr>
+                    <th width="8%">Kode</th>
+                    <th>Nama Alternatif</th>
+                    @foreach($kriterias as $k)
+                        <th class="text-end">$R_{ {{ $k->kode }} }$</th>
                     @endforeach
-                </tbody>
-            </table>
-        </div>
+                    <th class="text-end">Skor Akhir ($V_i$)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($hasil as $row)
+                    <tr>
+                        <td class="fw-semibold">{{ $row['kode'] }}</td>
+                        <td>{{ $row['nama'] }}</td>
+                        @foreach($kriterias as $k)
+                            <td class="text-end num-tabular">{{ number_format($row['norm'][$k->id] ?? 0, 4) }}</td>
+                        @endforeach
+                        <td class="text-end num-tabular fw-bold" style="color: var(--ed-olive);">
+                            {{ number_format($row['skor'], 4) }}
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
 </div>
 @endsection

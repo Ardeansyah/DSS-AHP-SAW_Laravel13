@@ -1,152 +1,158 @@
 @extends('layouts.skote')
-@section('title', 'Milestone 02: Pembobotan AHP')
+@section('title', '02 — Pembobotan AHP')
 
 @section('content')
 @php
-    $comparisons = \App\Models\AhpComparison::all()->keyBy(fn($c) => $c->kriteria_1_id . '-' . $c->kriteria_2_id);
     $saatyOptions = [
         '9'      => '9 — Mutlak lebih penting',
+        '8'      => '8 — Mendekati mutlak',
         '7'      => '7 — Sangat jelas lebih penting',
+        '6'      => '6 — Di antara jelas & sangat jelas',
         '5'      => '5 — Jelas lebih penting',
+        '4'      => '4 — Di antara sedikit & jelas',
         '3'      => '3 — Sedikit lebih penting',
+        '2'      => '2 — Mendekati sedikit lebih penting',
         '1'      => '1 — Sama penting',
-        '0.3333' => '1/3 — Sedikit kurang penting',
-        '0.2'    => '1/5 — Jelas kurang penting',
-        '0.1429' => '1/7 — Sangat jelas kurang penting',
-        '0.1111' => '1/9 — Mutlak kurang penting',
+        '0.5'    => '1/2 — Kebalikan skala 2',
+        '0.3333' => '1/3 — Kebalikan skala 3',
+        '0.25'   => '1/4 — Kebalikan skala 4',
+        '0.2'    => '1/5 — Kebalikan skala 5',
+        '0.1667' => '1/6 — Kebalikan skala 6',
+        '0.1429' => '1/7 — Kebalikan skala 7',
+        '0.125'  => '1/8 — Kebalikan skala 8',
+        '0.1111' => '1/9 — Kebalikan skala 9',
     ];
-    $cr = $hasilAhp['cr'] ?? 1;
-    $isKonsisten = $cr <= 0.10;
 @endphp
 
-<div class="row">
-    <div class="col-lg-8">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <div>
-                    <h5 class="card-title mb-0">Matriks Perbandingan Berpasangan (Skala Saaty 1–9)</h5>
-                    <small class="text-muted">Ubah sel segitiga atas; nilai kebalikan ($1/x$) pada segitiga bawah diperbarui otomatis</small>
-                </div>
-                <span class="badge {{ $isKonsisten ? 'bg-success' : 'bg-danger' }} px-3 py-2">
-                    CR = {{ number_format($cr, 4) }} ({{ $isKonsisten ? 'KONSISTEN ≤ 0.10' : 'TIDAK KONSISTEN > 0.10' }})
-                </span>
-            </div>
-            <div class="card-body">
-                <form action="{{ route('spk.ahp.hitung') }}" method="POST">
-                    @csrf
-                    <div class="table-responsive">
-                        <table class="table table-bordered text-center align-middle">
-                            <thead>
-                                <tr>
-                                    <th class="text-start">Kriteria</th>
-                                    @foreach($kriterias as $col)
-                                        <th>{{ $col->kode }}</th>
-                                    @endforeach
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($kriterias as $i => $row)
-                                    <tr>
-                                        <th class="text-start bg-light">{{ $row->kode }} — {{ $row->nama }}</th>
-                                        @foreach($kriterias as $j => $col)
-                                            @if($i === $j)
-                                                <td class="bg-light fw-bold">1</td>
-                                            @elseif($i < $j)
-                                                @php
-                                                    $savedVal = (float) ($comparisons[$row->id . '-' . $col->id]->nilai ?? 1);
-                                                @endphp
-                                                <td>
-                                                    <select name="matrix[{{ $row->id }}][{{ $col->id }}]"
-                                                            class="form-select form-select-sm ahp-select"
-                                                            data-row="{{ $row->id }}" data-col="{{ $col->id }}">
-                                                        @foreach($saatyOptions as $val => $label)
-                                                            <option value="{{ $val }}" {{ abs($savedVal - (float)$val) < 0.01 ? 'selected' : '' }}>
-                                                                {{ $label }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </td>
-                                            @else
-                                                @php
-                                                    $upperVal = (float) ($comparisons[$col->id . '-' . $row->id]->nilai ?? 1);
-                                                    $invVal = $upperVal > 0 ? 1 / $upperVal : 1;
-                                                @endphp
-                                                <td class="text-muted bg-light" id="inv-{{ $row->id }}-{{ $col->id }}">
-                                                    {{ number_format($invVal, 4) }}
-                                                </td>
-                                            @endif
-                                        @endforeach
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-                        <button type="submit" class="btn btn-primary px-4">
-                            <i class="bx bx-calculator me-1"></i> Hitung Ulang &amp; Validasi Konsistensi AHP
-                        </button>
-
-                        @if($isKonsisten)
-                            <a href="{{ route('spk.alternatif') }}" class="btn btn-camel px-4">
-                                Lanjut ke Milestone 03 (Data Siswa) <i class="bx bx-right-arrow-alt ms-1"></i>
-                            </a>
-                        @else
-                            <button type="button" class="btn btn-secondary" disabled>
-                                <i class="bx bx-lock-alt me-1"></i> Milestone 03 Terkunci (CR &gt; 0.10)
-                            </button>
-                        @endif
-                    </div>
-                </form>
-            </div>
-        </div>
+<div class="ed-page-header">
+    <div>
+        <div class="ed-eyebrow-script">Tahap Kedua</div>
+        <h1 class="ed-display-title">Pembobotan Analytical Hierarchy Process</h1>
+        <p class="ed-subtitle mb-0">
+            Bandingkan tingkat kepentingan antarkriteria pada segitiga atas matriks (skala Saaty 1–9). Syarat kelayakan bobot adalah Rasio Konsistensi ($CR \le 0.1000$).
+        </p>
     </div>
 
-    <div class="col-lg-4">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="card-title mb-0">Hasil Vektor Bobot &amp; Uji Konsistensi</h5>
+    <div class="d-flex align-items-center gap-2">
+        @if($hasilAhp['konsisten'] && count($hasilAhp['weights']) > 0)
+            <span class="ed-pill ed-pill-sage num-tabular">
+                CR = {{ number_format($hasilAhp['cr'], 4) }} (Konsisten)
+            </span>
+        @else
+            <span class="ed-pill ed-pill-clay num-tabular">
+                CR = {{ number_format($hasilAhp['cr'], 4) }} (Belum Konsisten)
+            </span>
+        @endif
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <form action="{{ route('spk.ahp.hitung') }}" method="POST">
+            @csrf
+            <div class="ed-card">
+                <div class="ed-card-header">
+                    <div>
+                        <h2 class="ed-card-title">Matriks Perbandingan Berpasangan ($N = {{ $kriterias->count() }}$)</h2>
+                        <small class="text-muted">Sel segitiga bawah ($1/x$) diperbarui otomatis saat nilai segitiga atas diubah</small>
+                    </div>
+                    <button type="submit" class="btn-olive">
+                        Hitung &amp; Validasi Konsistensi <i class="bx bx-right-arrow-alt fs-5"></i>
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table-editorial">
+                        <thead>
+                            <tr>
+                                <th>Kriteria</th>
+                                @foreach($kriterias as $col)
+                                    <th class="text-center">{{ $col->kode }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($kriterias as $i => $row)
+                                <tr>
+                                    <td class="fw-semibold" style="min-width: 180px;">
+                                        {{ $row->kode }} <span class="fw-normal text-muted">— {{ $row->nama }}</span>
+                                    </td>
+                                    @foreach($kriterias as $j => $col)
+                                        @php
+                                            $currentVal = $hasilAhp['matrix'][$row->id][$col->id] ?? 1.0;
+                                        @endphp
+                                        <td class="text-center num-tabular">
+                                            @if($i === $j)
+                                                <span class="fw-semibold">1.0000</span>
+                                            @elseif($i < $j)
+                                                <select name="matrix[{{ $row->id }}][{{ $col->id }}]"
+                                                        class="form-select form-select-sm ahp-select"
+                                                        data-row="{{ $row->id }}"
+                                                        data-col="{{ $col->id }}"
+                                                        style="min-width: 125px;">
+                                                    @foreach($saatyOptions as $numVal => $label)
+                                                        <option value="{{ $numVal }}" {{ abs((float)$numVal - (float)$currentVal) < 0.005 ? 'selected' : '' }}>
+                                                            {{ $label }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            @else
+                                                <span class="text-muted" id="inv-{{ $row->id }}-{{ $col->id }}">
+                                                    {{ number_format($currentVal, 4) }}
+                                                </span>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
-            <div class="card-body">
-                <table class="table table-sm table-bordered mb-3">
+        </form>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="ed-card">
+            <div class="ed-card-header">
+                <h2 class="ed-card-title">Ringkasan Bobot Prioritas</h2>
+            </div>
+            <div class="ed-card-body">
+                <table class="table-editorial mb-4">
                     <thead>
                         <tr>
                             <th>Kriteria</th>
-                            <th class="text-end">Bobot ($w_j$)</th>
+                            <th class="text-end">Bobot ($w$)</th>
                             <th class="text-end">Persentase</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($kriterias as $k)
-                            @php $b = $hasilAhp['weights'][$k->id] ?? $k->bobot ?? 0; @endphp
+                            @php $w = $hasilAhp['weights'][$k->id] ?? 0; @endphp
                             <tr>
-                                <td class="fw-bold">{{ $k->kode }}</td>
-                                <td class="text-end">{{ number_format($b, 4) }}</td>
-                                <td class="text-end fw-bold" style="color: var(--spk-camel);">{{ number_format($b * 100, 2) }}%</td>
+                                <td><strong>{{ $k->kode }}</strong> — {{ $k->nama }}</td>
+                                <td class="text-end num-tabular fw-semibold">{{ number_format($w, 4) }}</td>
+                                <td class="text-end num-tabular text-muted">{{ number_format($w * 100, 2) }}%</td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
 
-                <div class="p-3 rounded border" style="background: var(--spk-canvas);">
-                    <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-muted">Eigen Value Maksimum ($\lambda_{\max}$):</span>
-                        <strong>{{ number_format($hasilAhp['lambda_max'] ?? 0, 4) }}</strong>
+                <div class="p-3 border" style="background-color: var(--ed-stone); border-color: var(--ed-border) !important;">
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="text-muted">Eigen Value ($\lambda_{\max}$)</span>
+                        <strong class="num-tabular">{{ number_format($hasilAhp['lambdaMax'], 4) }}</strong>
                     </div>
-                    <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-muted">Consistency Index (CI):</span>
-                        <strong>{{ number_format($hasilAhp['ci'] ?? 0, 4) }}</strong>
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="text-muted">Consistency Index ($CI$)</span>
+                        <strong class="num-tabular">{{ number_format($hasilAhp['ci'], 4) }}</strong>
                     </div>
-                    <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-muted">Random Index (RI, n={{ $kriterias->count() }}):</span>
-                        <strong>{{ number_format($hasilAhp['ri'] ?? 1.12, 2) }}</strong>
+                    <div class="d-flex justify-content-between mb-1 small">
+                        <span class="text-muted">Random Index ($RI$)</span>
+                        <strong class="num-tabular">{{ number_format($hasilAhp['ri'], 4) }}</strong>
                     </div>
-                    <hr class="my-2">
-                    <div class="d-flex justify-content-between">
-                        <span class="fw-bold">Consistency Ratio (CR):</span>
-                        <span class="fw-bold {{ $isKonsisten ? 'text-success' : 'text-danger' }}">
-                            {{ number_format($cr, 4) }}
-                        </span>
+                    <div class="d-flex justify-content-between pt-2 mt-2 border-top small">
+                        <span class="fw-semibold">Consistency Ratio ($CR$)</span>
+                        <strong class="num-tabular">{{ number_format($hasilAhp['cr'], 4) }}</strong>
                     </div>
                 </div>
             </div>
@@ -159,12 +165,12 @@
 <script>
 document.querySelectorAll('.ahp-select').forEach(select => {
     select.addEventListener('change', function () {
+        const val = parseFloat(this.value);
         const r = this.dataset.row;
         const c = this.dataset.col;
-        const val = parseFloat(this.value);
-        const invCell = document.getElementById(`inv-${c}-${r}`);
-        if (invCell && val > 0) {
-            invCell.textContent = (1 / val).toFixed(4);
+        const target = document.getElementById(`inv-${c}-${r}`);
+        if (target && val > 0) {
+            target.textContent = (1 / val).toFixed(4);
         }
     });
 });
