@@ -175,9 +175,6 @@
         </div>
     </div>
 
-    <div class="welcome-placeholder-note">
-        <i class="bx bx-image-add me-1"></i> Background Placeholder: <code>/home/yore/Documents/Kuliah/SPK/spk-ahp-saw/public/images/welcome-bg.png</code>
-    </div>
 </section>
 
 <!-- Ringkasan Alur Sistem -->
