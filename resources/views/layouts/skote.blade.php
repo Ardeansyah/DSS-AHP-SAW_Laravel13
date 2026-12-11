@@ -483,6 +483,20 @@
             <div class="ed-brand-sub">Seleksi Siswa Eligible SNBP</div>
         </div>
 
+                <div class="ed-sidebar-section-label"></div>
+        <ul class="ed-nav-list" style="flex: 0 0 auto; margin-bottom: 0.25rem;">
+            <li>
+                <a href="{{ \Illuminate\Support\Facades\Route::has('spk.welcome') ? route('spk.welcome') : url('/spk/welcome') }}"
+                   class="ed-nav-link {{ (request()->routeIs('spk.welcome') || request()->is('/')) ? 'is-active' : '' }}">
+                    <span class="d-flex align-items-center gap-2 text-truncate">
+                        <span class="ed-nav-step"><i class="bx bx-home-alt-2"></i></span>
+                        <span class="text-truncate">Beranda</span>
+                    </span>
+                    <i class="bx bx-chevron-right fs-5 opacity-75"></i>
+                </a>
+            </li>
+        </ul>
+
         <div class="ed-sidebar-section-label">Tahapan Keputusan</div>
 
         <ul class="ed-nav-list">
@@ -514,10 +528,10 @@
         </ul>
 
         <div class="ed-sidebar-footer">
-            <form action="{{ $resetAction }}" method="POST" onsubmit="return confirm('Reset seluruh status perhitungan dan data SPK?');">
+            <form action="{{ $resetAction }}" method="POST" onsubmit="return confirm('Reset data alternatif dan perhitungan SAW saja? (Data kriteria dan bobot AHP tetap disimpan)');">
                 @csrf
                 <button type="submit" class="btn-sidebar-reset">
-                    <i class="bx bx-refresh fs-5"></i> Reset Alur SPK
+                    <i class="bx bx-refresh fs-5"></i> Reset Data SAW
                 </button>
             </form>
         </div>

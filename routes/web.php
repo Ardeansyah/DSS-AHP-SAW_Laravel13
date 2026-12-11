@@ -46,3 +46,4 @@ Route::prefix('spk')->name('spk.')->group(function () {
         Route::get('/hasil/export', [SpkController::class, 'exportExcel'])->name('hasil.export');
     });
 });
+Route::view('/spk/welcome', 'spk.welcome')->name('spk.welcome');
