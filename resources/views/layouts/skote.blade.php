@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +10,9 @@
     <!-- Editorial Typography: Cormorant Garamond & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
     <!-- Bootstrap 5 & Boxicons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -18,13 +21,12 @@
     <!-- KaTeX Auto-Render -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-            onload="renderMathInElement(document.body, {
-                delimiters: [
-                    {left: '$$', right: '$$', display: true},
-                    {left: '$', right: '$', display: false}
-                ]
-            });"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '$', right: '$', display: false}
+                        ]
+                    });"></script>
 
     <style>
         :root {
@@ -235,7 +237,8 @@
             transition: background-color 0.18s ease, border-color 0.18s ease;
         }
 
-        .btn-olive:hover, .btn-olive:focus {
+        .btn-olive:hover,
+        .btn-olive:focus {
             background-color: var(--ed-olive-hover);
             border-color: var(--ed-olive-hover);
             color: #FFFFFF;
@@ -313,7 +316,8 @@
         }
 
         /* Forms & Inputs */
-        .form-control, .form-select {
+        .form-control,
+        .form-select {
             background-color: #FFFFFF;
             border: 1px solid #CFC9BC;
             border-radius: 2px;
@@ -322,7 +326,8 @@
             padding: 0.52rem 0.78rem;
         }
 
-        .form-control:focus, .form-select:focus {
+        .form-control:focus,
+        .form-select:focus {
             border-color: var(--ed-olive);
             box-shadow: 0 0 0 2px rgba(92, 98, 61, 0.14);
         }
@@ -406,11 +411,14 @@
                 padding: 0.85rem 1rem;
                 text-align: center;
             }
-            .ed-nav-group.left, .ed-nav-group.right {
+
+            .ed-nav-group.left,
+            .ed-nav-group.right {
                 justify-content: center;
                 flex-wrap: wrap;
                 gap: 0.9rem;
             }
+
             .ed-container {
                 padding: 0 1rem 3rem;
             }
@@ -418,96 +426,110 @@
     </style>
     @stack('styles')
 </head>
+
 <body>
-@php
-    $navState = app(\App\Services\MilestoneGatekeeper::class)->getState();
-    $m2Open = (bool) $navState->m1_kriteria_valid;
-    $m3Open = $m2Open && (bool) $navState->m2_ahp_konsisten;
-    $m4Open = $m3Open && (bool) $navState->m3_alternatif_tervalidasi;
-    $m5Open = $m4Open && (bool) $navState->m4_saw_terhitung;
-@endphp
+    @php
+        $navState = app(\App\Services\MilestoneGatekeeper::class)->getState();
+        $m2Open = (bool) $navState->m1_kriteria_valid;
+        $m3Open = $m2Open && (bool) $navState->m2_ahp_konsisten;
+        $m4Open = $m3Open && (bool) $navState->m3_alternatif_tervalidasi;
+        $m5Open = $m4Open && (bool) $navState->m4_saw_terhitung;
+    @endphp
 
-<header class="ed-topbar">
-    <div class="ed-topbar-inner">
-        <nav class="ed-nav-group left">
-            <a href="{{ route('spk.kriteria') }}" class="ed-nav-link {{ request()->routeIs('spk.kriteria') ? 'active' : '' }}">
-                01 Kriteria
-            </a>
-            <a href="{{ $m2Open ? route('spk.ahp') : '#' }}" class="ed-nav-link {{ request()->routeIs('spk.ahp') ? 'active' : '' }} {{ !$m2Open ? 'locked' : '' }}">
-                02 Pembobotan AHP
-            </a>
-            <a href="{{ $m3Open ? route('spk.alternatif') : '#' }}" class="ed-nav-link {{ request()->routeIs('spk.alternatif') ? 'active' : '' }} {{ !$m3Open ? 'locked' : '' }}">
-                03 Data Alternatif
-            </a>
-        </nav>
+    <header class="ed-topbar">
+        <div class="ed-topbar-inner">
+            <nav class="ed-nav-group left">
+                <a href="{{ route('spk.kriteria') }}"
+                    class="ed-nav-link {{ request()->routeIs('spk.kriteria') ? 'active' : '' }}">
+                    01 Kriteria
+                </a>
+                <a href="{{ $m2Open ? route('spk.ahp') : '#' }}"
+                    class="ed-nav-link {{ request()->routeIs('spk.ahp') ? 'active' : '' }} {{ !$m2Open ? 'locked' : '' }}">
+                    02 Pembobotan AHP
+                </a>
+                <a href="{{ $m3Open ? route('spk.alternatif') : '#' }}"
+                    class="ed-nav-link {{ request()->routeIs('spk.alternatif') ? 'active' : '' }} {{ !$m3Open ? 'locked' : '' }}">
+                    03 Data Alternatif
+                </a>
+            </nav>
 
-        <a href="{{ route('spk.kriteria') }}" class="ed-brand">
-            Arsipa — SPK Hybrid AHP &amp; SAW
-        </a>
-
-        <div class="ed-nav-group right">
-            <a href="{{ $m4Open ? route('spk.perhitungan') : '#' }}" class="ed-nav-link {{ request()->routeIs('spk.perhitungan') ? 'active' : '' }} {{ !$m4Open ? 'locked' : '' }}">
-                04 Perhitungan SAW
-            </a>
-            <a href="{{ $m5Open ? route('spk.hasil') : '#' }}" class="ed-nav-link {{ request()->routeIs('spk.hasil') ? 'active' : '' }} {{ !$m5Open ? 'locked' : '' }}">
-                05 Hasil &amp; Evaluasi
+            <a href="{{ route('spk.kriteria') }}" class="ed-brand">
+                Ardina — SPK Hybrid AHP &amp; SAW
             </a>
 
-            <form action="{{ route('spk.reset') }}" method="POST" class="m-0"
-                  onsubmit="return confirm('Mulai dari awal? Seluruh data kriteria, bobot AHP, dan data alternatif saat ini akan dihapus.');">
-                @csrf
-                <button type="submit" class="btn-icon-nav" title="Mulai dari Awal">
-                    <i class="bx bx-reset"></i> Reset
-                </button>
-            </form>
-        </div>
-    </div>
-</header>
+            <div class="ed-nav-group right">
+                <a href="{{ $m4Open ? route('spk.perhitungan') : '#' }}"
+                    class="ed-nav-link {{ request()->routeIs('spk.perhitungan') ? 'active' : '' }} {{ !$m4Open ? 'locked' : '' }}">
+                    04 Perhitungan SAW
+                </a>
+                <a href="{{ $m5Open ? route('spk.hasil') : '#' }}"
+                    class="ed-nav-link {{ request()->routeIs('spk.hasil') ? 'active' : '' }} {{ !$m5Open ? 'locked' : '' }}">
+                    05 Hasil &amp; Evaluasi
+                </a>
 
-<main class="ed-container">
-    @if(session('success'))
-        <div class="ed-notice mt-4">
-            <i class="bx bx-check-circle fs-5 mt-1"></i>
-            <div class="flex-grow-1">{{ session('success') }}</div>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="ed-notice error mt-4">
-            <i class="bx bx-error-circle fs-5 mt-1"></i>
-            <div class="flex-grow-1">{{ session('error') }}</div>
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="ed-notice error mt-4">
-            <i class="bx bx-error-circle fs-5 mt-1"></i>
-            <div>
-                <ul class="mb-0 ps-3">
-                    @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
+                <form action="{{ route('spk.reset') }}" method="POST" class="m-0"
+                    onsubmit="return confirm('Mulai dari awal? Seluruh data kriteria, bobot AHP, dan data alternatif saat ini akan dihapus.');">
+                    @csrf
+                    <button type="submit" class="btn-icon-nav" title="Mulai dari Awal">
+                        <i class="bx bx-reset"></i> Reset
+                    </button>
+                </form>
             </div>
         </div>
-    @endif
+    </header>
 
-    @yield('content')
-</main>
+    <main class="ed-container">
+        @if (session('success'))
+            <div class="ed-notice mt-4">
+                <i class="bx bx-check-circle fs-5 mt-1"></i>
+                <div class="flex-grow-1">{{ session('success') }}</div>
+            </div>
+        @endif
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    if (typeof renderMathInElement === "function") {
-        renderMathInElement(document.body, {
-            delimiters: [
-                {left: '$$', right: '$$', display: true},
-                {left: '$', right: '$', display: false}
-            ]
+        @if (session('error'))
+            <div class="ed-notice error mt-4">
+                <i class="bx bx-error-circle fs-5 mt-1"></i>
+                <div class="flex-grow-1">{{ session('error') }}</div>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="ed-notice error mt-4">
+                <i class="bx bx-error-circle fs-5 mt-1"></i>
+                <div>
+                    <ul class="mb-0 ps-3">
+                        @foreach ($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        @endif
+
+        @yield('content')
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(document.body, {
+                    delimiters: [{
+                            left: '$$',
+                            right: '$$',
+                            display: true
+                        },
+                        {
+                            left: '$',
+                            right: '$',
+                            display: false
+                        }
+                    ]
+                });
+            }
         });
-    }
-});
-</script>
-@stack('scripts')
+    </script>
+    @stack('scripts')
 </body>
+
 </html>
