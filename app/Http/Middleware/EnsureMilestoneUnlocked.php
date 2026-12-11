@@ -20,12 +20,14 @@ class EnsureMilestoneUnlocked
             foreach ($milestones as $m) {
                 if ($m['unlocked']) {
                     $fallbackRoute = $m['route'];
+                } else {
+                    break;
                 }
             }
 
             return redirect()
                 ->route($fallbackRoute)
-                ->with('error', $milestones[$step]['lock_msg'] ?? 'Selesaikan milestone sebelumnya terlebih dahulu.');
+                ->with('error', "Tahap 0{$step} masih terkunci. Selesaikan tahapan sebelumnya terlebih dahulu.");
         }
 
         return $next($request);

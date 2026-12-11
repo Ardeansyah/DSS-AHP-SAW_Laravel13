@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Alternatif;
 use App\Models\Kriteria;
-use App\Models\Penilaian;
 use Illuminate\Support\Facades\DB;
 
 class MilestoneGatekeeper
@@ -25,7 +24,6 @@ class MilestoneGatekeeper
             $state = DB::table('spk_states')->first();
         }
 
-        // Kriteria bebas berapapun (minimal 1 kriteria tersedia)
         $m1Valid = Kriteria::count() >= 1;
         if ((bool) $state->m1_kriteria_valid !== $m1Valid) {
             DB::table('spk_states')->where('id', $state->id)->update([
@@ -36,6 +34,54 @@ class MilestoneGatekeeper
         }
 
         return $state;
+    }
+
+    public function getMilestones(): array
+    {
+        $state = $this->getState();
+
+        $m1Done = (bool) $state->m1_kriteria_valid;
+        $m2Done = $m1Done && (bool) $state->m2_ahp_konsisten;
+        $m3Done = $m2Done && (bool) $state->m3_alternatif_tervalidasi;
+        $m4Done = $m3Done && (bool) $state->m4_saw_terhitung;
+
+        return [
+            1 => [
+                'step'      => 1,
+                'title'     => 'Definisi Kriteria',
+                'route'     => 'spk.kriteria',
+                'unlocked'  => true,
+                'completed' => $m1Done,
+            ],
+            2 => [
+                'step'      => 2,
+                'title'     => 'Pembobotan AHP',
+                'route'     => 'spk.ahp',
+                'unlocked'  => $m1Done,
+                'completed' => $m2Done,
+            ],
+            3 => [
+                'step'      => 3,
+                'title'     => 'Data Alternatif',
+                'route'     => 'spk.alternatif',
+                'unlocked'  => $m2Done,
+                'completed' => $m3Done,
+            ],
+            4 => [
+                'step'      => 4,
+                'title'     => 'Perhitungan SAW',
+                'route'     => 'spk.perhitungan',
+                'unlocked'  => $m3Done,
+                'completed' => $m4Done,
+            ],
+            5 => [
+                'step'      => 5,
+                'title'     => 'Hasil & Evaluasi',
+                'route'     => 'spk.hasil',
+                'unlocked'  => $m4Done,
+                'completed' => $m4Done,
+            ],
+        ];
     }
 
     public function updateAhpStatus(float $cr): void
@@ -97,10 +143,10 @@ class MilestoneGatekeeper
         }
 
         return [
-            'sel_kosong'    => $selKosong,
-            'total_alt'     => count($altTerdampak),
-            'daftar_kode'   => array_slice($altTerdampak, 0, 8),
-            'sisa_alt'      => max(0, count($altTerdampak) - 8),
+            'sel_kosong'  => $selKosong,
+            'total_alt'   => count($altTerdampak),
+            'daftar_kode' => array_slice($altTerdampak, 0, 8),
+            'sisa_alt'    => max(0, count($altTerdampak) - 8),
         ];
     }
 

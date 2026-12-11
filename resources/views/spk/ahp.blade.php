@@ -3,6 +3,17 @@
 
 @section('content')
 @php
+    $matrix     = $hasilAhp['matrix'] ?? $hasilAhp['matriks'] ?? [];
+    $colSums    = $hasilAhp['colSums'] ?? $hasilAhp['jumlah_kolom'] ?? [];
+    $normMatrix = $hasilAhp['normMatrix'] ?? $hasilAhp['normalisasi'] ?? [];
+    $weights    = $hasilAhp['weights'] ?? $hasilAhp['bobot'] ?? [];
+    $lambdaMax  = $hasilAhp['lambdaMax'] ?? $hasilAhp['lambda_max'] ?? 0;
+    $ci         = $hasilAhp['ci'] ?? 0;
+    $ri         = $hasilAhp['ri'] ?? 0;
+    $cr         = $hasilAhp['cr'] ?? 0;
+    $konsisten  = $hasilAhp['konsisten'] ?? ($cr <= 0.10 && count($weights) > 0);
+    $fmtCalc    = fn($val) => number_format((float) $val, 4, ',', '.');
+
     $saatyOptions = [
         '9'      => '9 — Mutlak lebih penting',
         '8'      => '8 — Mendekati mutlak',
@@ -29,18 +40,18 @@
         <div class="ed-eyebrow-script">Tahap Kedua</div>
         <h1 class="ed-display-title">Pembobotan Analytical Hierarchy Process</h1>
         <p class="ed-subtitle mb-0">
-            Bandingkan tingkat kepentingan antarkriteria pada segitiga atas matriks (skala Saaty 1–9). Syarat kelayakan bobot adalah Rasio Konsistensi ($CR \le 0.1000$).
+            Bandingkan tingkat kepentingan antarkriteria pada segitiga atas matriks (skala Saaty 1–9). Syarat kelayakan bobot adalah Rasio Konsistensi ($CR \le 0{,}1000$).
         </p>
     </div>
 
     <div class="d-flex align-items-center gap-2">
-        @if($hasilAhp['konsisten'] && count($hasilAhp['weights']) > 0)
+        @if($konsisten && count($weights) > 0)
             <span class="ed-pill ed-pill-sage num-tabular">
-                CR = {{ number_format($hasilAhp['cr'], 4) }} (Konsisten)
+                CR = {{ $fmtCalc($cr) }} (Konsisten)
             </span>
         @else
             <span class="ed-pill ed-pill-clay num-tabular">
-                CR = {{ number_format($hasilAhp['cr'], 4) }} (Belum Konsisten)
+                CR = {{ $fmtCalc($cr) }} (Belum Konsisten)
             </span>
         @endif
     </div>
@@ -53,7 +64,7 @@
             <div class="ed-card">
                 <div class="ed-card-header">
                     <div>
-                        <h2 class="ed-card-title">Matriks Perbandingan Berpasangan ($N = {{ $kriterias->count() }}$)</h2>
+                        <h2 class="ed-card-title">1. Matriks Perbandingan Berpasangan ($N = {{ $kriterias->count() }}$)</h2>
                         <small class="text-muted">Sel segitiga bawah ($1/x$) diperbarui otomatis saat nilai segitiga atas diubah</small>
                     </div>
                     <button type="submit" class="btn-olive">
@@ -78,11 +89,11 @@
                                     </td>
                                     @foreach($kriterias as $j => $col)
                                         @php
-                                            $currentVal = $hasilAhp['matrix'][$row->id][$col->id] ?? 1.0;
+                                            $currentVal = $matrix[$row->id][$col->id] ?? 1.0;
                                         @endphp
                                         <td class="text-center num-tabular">
                                             @if($i === $j)
-                                                <span class="fw-semibold">1.0000</span>
+                                                <span class="fw-semibold">1,0000</span>
                                             @elseif($i < $j)
                                                 <select name="matrix[{{ $row->id }}][{{ $col->id }}]"
                                                         class="form-select form-select-sm ahp-select"
@@ -97,7 +108,7 @@
                                                 </select>
                                             @else
                                                 <span class="text-muted" id="inv-{{ $row->id }}-{{ $col->id }}">
-                                                    {{ number_format($currentVal, 4) }}
+                                                    {{ $fmtCalc($currentVal) }}
                                                 </span>
                                             @endif
                                         </td>
@@ -105,10 +116,55 @@
                                 </tr>
                             @endforeach
                         </tbody>
+                        @if(count($colSums) > 0)
+                            <tfoot>
+                                <tr style="background-color: var(--ed-stone);">
+                                    <th class="small text-uppercase">Jumlah Kolom ($\sum$)</th>
+                                    @foreach($kriterias as $col)
+                                        <th class="text-center num-tabular">{{ $fmtCalc($colSums[$col->id] ?? 0) }}</th>
+                                    @endforeach
+                                </tr>
+                            </tfoot>
+                        @endif
                     </table>
                 </div>
             </div>
         </form>
+
+        @if(count($normMatrix) > 0)
+            <div class="ed-card">
+                <div class="ed-card-header">
+                    <h2 class="ed-card-title">2. Matriks Normalisasi Eigen &amp; Vektor Prioritas</h2>
+                    <span class="small text-muted">Setiap sel dibagi jumlah kolomnya, lalu dirata-rata per baris</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table-editorial">
+                        <thead>
+                            <tr>
+                                <th>Kriteria</th>
+                                @foreach($kriterias as $col)
+                                    <th class="text-end">{{ $col->kode }}</th>
+                                @endforeach
+                                <th class="text-end">Bobot ($w$)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($kriterias as $row)
+                                <tr>
+                                    <td class="fw-semibold">{{ $row->kode }}</td>
+                                    @foreach($kriterias as $col)
+                                        <td class="text-end num-tabular">{{ $fmtCalc($normMatrix[$row->id][$col->id] ?? 0) }}</td>
+                                    @endforeach
+                                    <td class="text-end num-tabular fw-bold" style="color: var(--ed-olive);">
+                                        {{ $fmtCalc($weights[$row->id] ?? 0) }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
     </div>
 
     <div class="col-xl-4">
@@ -127,11 +183,11 @@
                     </thead>
                     <tbody>
                         @foreach($kriterias as $k)
-                            @php $w = $hasilAhp['weights'][$k->id] ?? 0; @endphp
+                            @php $w = $weights[$k->id] ?? (float) $k->bobot; @endphp
                             <tr>
                                 <td><strong>{{ $k->kode }}</strong> — {{ $k->nama }}</td>
-                                <td class="text-end num-tabular fw-semibold">{{ number_format($w, 4) }}</td>
-                                <td class="text-end num-tabular text-muted">{{ number_format($w * 100, 2) }}%</td>
+                                <td class="text-end num-tabular fw-semibold">{{ $fmtCalc($w) }}</td>
+                                <td class="text-end num-tabular text-muted">{{ number_format($w * 100, 2, ',', '.') }}%</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -140,19 +196,19 @@
                 <div class="p-3 border" style="background-color: var(--ed-stone); border-color: var(--ed-border) !important;">
                     <div class="d-flex justify-content-between mb-1 small">
                         <span class="text-muted">Eigen Value ($\lambda_{\max}$)</span>
-                        <strong class="num-tabular">{{ number_format($hasilAhp['lambdaMax'], 4) }}</strong>
+                        <strong class="num-tabular">{{ $fmtCalc($lambdaMax) }}</strong>
                     </div>
                     <div class="d-flex justify-content-between mb-1 small">
                         <span class="text-muted">Consistency Index ($CI$)</span>
-                        <strong class="num-tabular">{{ number_format($hasilAhp['ci'], 4) }}</strong>
+                        <strong class="num-tabular">{{ $fmtCalc($ci) }}</strong>
                     </div>
                     <div class="d-flex justify-content-between mb-1 small">
                         <span class="text-muted">Random Index ($RI$)</span>
-                        <strong class="num-tabular">{{ number_format($hasilAhp['ri'], 4) }}</strong>
+                        <strong class="num-tabular">{{ $fmtCalc($ri) }}</strong>
                     </div>
                     <div class="d-flex justify-content-between pt-2 mt-2 border-top small">
                         <span class="fw-semibold">Consistency Ratio ($CR$)</span>
-                        <strong class="num-tabular">{{ number_format($hasilAhp['cr'], 4) }}</strong>
+                        <strong class="num-tabular">{{ $fmtCalc($cr) }}</strong>
                     </div>
                 </div>
             </div>
@@ -170,7 +226,7 @@ document.querySelectorAll('.ahp-select').forEach(select => {
         const c = this.dataset.col;
         const target = document.getElementById(`inv-${c}-${r}`);
         if (target && val > 0) {
-            target.textContent = (1 / val).toFixed(4);
+            target.textContent = (1 / val).toFixed(4).replace('.', ',');
         }
     });
 });

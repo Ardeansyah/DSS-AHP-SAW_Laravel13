@@ -147,7 +147,6 @@ class SpkController extends Controller
         DB::transaction(function () {
             Penilaian::query()->delete();
             Alternatif::query()->delete();
-            AhpComparison::query()->delete();
             Kriteria::query()->delete();
 
             DB::table('spk_states')->update([
