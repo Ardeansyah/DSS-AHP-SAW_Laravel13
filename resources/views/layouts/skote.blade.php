@@ -1,418 +1,464 @@
 <!doctype html>
 <html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <title>@yield('title', 'SPK Hybrid AHP & SAW') — Arsipa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'SPK Hybrid AHP–SAW') — SMKN 8 Surabaya</title>
 
-    <!-- Editorial Typography: Cormorant Garamond & Plus Jakarta Sans -->
+    <!-- Google Fonts: Plus Jakarta Sans & Inter (Tegas, Bersih, Mudah Dibaca) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Bootstrap 5 & Boxicons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 
-    <!-- KaTeX Auto-Render -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-            onload="renderMathInElement(document.body, {
-                delimiters: [
-                    {left: '$$', right: '$$', display: true},
-                    {left: '$', right: '$', display: false}
-                ]
-            });"></script>
+    <!-- MathJax untuk Notasi Matematis AHP & SAW -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 
     <style>
         :root {
-            --ed-obsidian: #1A1A19;
-            --ed-charcoal: #2B2A28;
             --ed-alabaster: #F7F5F0;
-            --ed-paper: #FCFBF8;
-            --ed-stone: #EFECE4;
-            --ed-medallion: #E9E4D8;
-            --ed-border: #DED8CC;
-            --ed-olive: #5C623D;
-            --ed-olive-hover: #494E2F;
-            --ed-muted: #6E6A61;
-            --ed-sage-bg: #E8EDE0;
-            --ed-sage-text: #394426;
-            --ed-amber-bg: #F6EEDB;
-            --ed-amber-text: #6B5019;
-            --ed-clay-bg: #F4E4E2;
-            --ed-clay-text: #7A2E28;
+            --ed-surface: #FFFFFF;
+            --ed-stone: #EFECE6;
+            --ed-border: #DFDBD2;
+            --ed-charcoal: #1A1B19;
+            --ed-charcoal-soft: #262824;
+            --ed-ink: #1F211E;
+            --ed-muted: #5F635C;
+            --ed-olive: #4E613C;
+            --ed-olive-hover: #3E4E2F;
+            --ed-olive-light: #EBF0E6;
+            --ed-sage-bg: #E4EFE2;
+            --ed-sage-text: #275429;
+            --ed-clay-bg: #F6E4E1;
+            --ed-clay-text: #8B2E24;
+            --ed-amber-bg: #F7EEDB;
+            --ed-amber-text: #7A5214;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
+            margin: 0;
             background-color: var(--ed-alabaster);
-            color: var(--ed-obsidian);
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: 0.9rem;
+            color: var(--ed-ink);
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 14.5px;
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
         }
 
-        .num-tabular {
+        /* Angka rata kolom (Tabular Numerals) agar desimal mudah dibandingkan */
+        .num-tabular,
+        table td,
+        table th,
+        input[type="number"],
+        select {
             font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1, "cv05" 1;
         }
 
-        /* Top Obsidian Bar (Inspired by Gilded Spur / Echolot Reference) */
-        .ed-topbar {
-            background-color: var(--ed-obsidian);
-            color: #F4F1EA;
-            border-bottom: 1px solid #2D2C29;
+        /* Layout Utama: Sidebar Kiri + Area Konten */
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Left Sidebar Navigation */
+        .ed-sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--ed-charcoal);
+            color: #F4F2ED;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 1040;
+            border-right: 1px solid #2D2F2B;
+            transition: transform 0.25s ease;
+        }
+
+        .ed-sidebar-brand {
+            padding: 1.5rem 1.35rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .ed-brand-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #B7CC9E;
+            background: rgba(143, 168, 118, 0.16);
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+        }
+
+        .ed-brand-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #FFFFFF;
+            margin: 0;
+            line-height: 1.25;
+        }
+
+        .ed-brand-sub {
+            font-size: 12.5px;
+            color: #A5A8A1;
+            margin-top: 0.25rem;
+        }
+
+        .ed-sidebar-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #8C9087;
+            padding: 1.15rem 1.35rem 0.5rem;
+        }
+
+        .ed-nav-list {
+            list-style: none;
+            margin: 0;
+            padding: 0 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .ed-nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.75rem 0.85rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #D7D9D3;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all 0.16s ease;
+            border: 1px solid transparent;
+        }
+
+        .ed-nav-link:hover:not(.is-locked) {
+            background-color: var(--ed-charcoal-soft);
+            color: #FFFFFF;
+        }
+
+        .ed-nav-link.is-active {
+            background-color: var(--ed-olive);
+            color: #FFFFFF;
+            font-weight: 600;
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+        }
+
+        .ed-nav-link.is-locked {
+            opacity: 0.48;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .ed-nav-step {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #E5E7E2;
+            flex-shrink: 0;
+        }
+
+        .ed-nav-link.is-active .ed-nav-step {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+        }
+
+        .ed-nav-link.is-completed:not(.is-active) .ed-nav-step {
+            background-color: rgba(143, 168, 118, 0.2);
+            color: #B7CC9E;
+        }
+
+        .ed-sidebar-footer {
+            padding: 1rem 1.15rem 1.25rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.09);
+            background-color: #151614;
+        }
+
+        .btn-sidebar-reset {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.6rem 0.9rem;
+            font-size: 13px;
+            font-weight: 600;
+            color: #E4B4AE;
+            background-color: rgba(180, 68, 56, 0.14);
+            border: 1px solid rgba(212, 108, 96, 0.3);
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .btn-sidebar-reset:hover {
+            background-color: rgba(180, 68, 56, 0.26);
+            color: #FFFFFF;
+        }
+
+        /* Area Konten Utama di Sebelah Kanan Sidebar */
+        .ed-main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ed-mobile-header {
+            display: none;
+            background-color: var(--ed-charcoal);
+            color: #FFFFFF;
+            padding: 0.85rem 1.25rem;
+            align-items: center;
+            justify-content: space-between;
             position: sticky;
             top: 0;
             z-index: 1030;
         }
 
-        .ed-topbar-inner {
-            max-width: 1360px;
+        .ed-content-container {
+            padding: 2rem 2.25rem 3rem;
+            max-width: 1440px;
+            width: 100%;
             margin: 0 auto;
-            padding: 0 2rem;
-            min-height: 64px;
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            align-items: center;
-            gap: 1rem;
         }
 
-        .ed-brand {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-style: italic;
-            font-weight: 600;
-            font-size: 1.55rem;
-            letter-spacing: 0.02em;
-            color: #F7F5F0;
-            text-decoration: none;
-            text-align: center;
-            white-space: nowrap;
-        }
-
-        .ed-nav-group {
-            display: flex;
-            align-items: center;
-            gap: 1.5rem;
-        }
-
-        .ed-nav-group.left {
-            justify-content: flex-start;
-        }
-
-        .ed-nav-group.right {
-            justify-content: flex-end;
-        }
-
-        .ed-nav-link {
-            color: #C7C2B8;
-            text-decoration: none;
-            font-size: 0.78rem;
-            font-weight: 500;
-            letter-spacing: 0.04em;
-            padding: 0.35rem 0;
-            border-bottom: 1.5px solid transparent;
-            transition: color 0.18s ease, border-color 0.18s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            white-space: nowrap;
-        }
-
-        .ed-nav-link:hover {
-            color: #FFFFFF;
-        }
-
-        .ed-nav-link.active {
-            color: #FFFFFF;
-            border-bottom-color: #B4BA94;
-        }
-
-        .ed-nav-link.locked {
-            color: #6B6860;
-            pointer-events: none;
-        }
-
-        /* Editorial Page Header */
+        /* Header Halaman yang Jelas & Mudah Dibaca */
         .ed-page-header {
-            padding: 2.25rem 0 1.5rem;
-            border-bottom: 1px solid var(--ed-border);
-            margin-bottom: 2rem;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: flex-end;
             gap: 1.25rem;
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.75rem;
+            border-bottom: 1px solid var(--ed-border);
         }
 
         .ed-eyebrow-script {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-style: italic;
-            font-size: 1.35rem;
-            color: var(--ed-muted);
-            line-height: 1.2;
-            margin-bottom: 0.25rem;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-style: normal;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ed-olive);
+            margin-bottom: 0.35rem;
         }
 
         .ed-display-title {
-            font-size: 1.35rem;
-            font-weight: 600;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--ed-obsidian);
-            margin: 0;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-style: normal;
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--ed-charcoal);
+            margin: 0 0 0.4rem 0;
+            line-height: 1.25;
         }
 
         .ed-subtitle {
+            font-size: 14px;
             color: var(--ed-muted);
-            font-size: 0.86rem;
-            margin-top: 0.35rem;
-            max-width: 68ch;
+            max-width: 780px;
+            line-height: 1.6;
         }
 
-        /* Surfaces & Architectural Cards */
+        /* Kartu & Tabel Editorial yang Bersih */
         .ed-card {
-            background-color: var(--ed-paper);
+            background-color: var(--ed-surface);
             border: 1px solid var(--ed-border);
-            border-radius: 3px;
+            border-radius: 10px;
             margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(26, 27, 25, 0.04);
+            overflow: hidden;
         }
 
         .ed-card-header {
-            padding: 1.15rem 1.5rem;
+            padding: 1.05rem 1.35rem;
+            background-color: #FAF9F6;
             border-bottom: 1px solid var(--ed-border);
-            background-color: transparent;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 1rem;
+            gap: 0.75rem;
         }
 
         .ed-card-title {
-            font-size: 0.85rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ed-charcoal);
             margin: 0;
-            color: var(--ed-obsidian);
+            letter-spacing: -0.01em;
         }
 
         .ed-card-body {
-            padding: 1.5rem;
+            padding: 1.35rem;
         }
 
-        /* Circular Medallion Motif (from Reference) */
-        .ed-medallion {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background-color: var(--ed-medallion);
-            color: var(--ed-obsidian);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-            flex-shrink: 0;
-        }
-
-        /* Olive Moss Primary Button ("DISCOVER MORE ->" Style) */
-        .btn-olive {
-            background-color: var(--ed-olive);
-            border: 1px solid var(--ed-olive);
-            color: #F7F5F0;
-            border-radius: 2px;
-            padding: 0.62rem 1.35rem;
-            font-size: 0.74rem;
-            font-weight: 600;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.55rem;
-            transition: background-color 0.18s ease, border-color 0.18s ease;
-        }
-
-        .btn-olive:hover, .btn-olive:focus {
-            background-color: var(--ed-olive-hover);
-            border-color: var(--ed-olive-hover);
-            color: #FFFFFF;
-        }
-
-        .btn-editorial-outline {
-            background-color: transparent;
-            border: 1px solid var(--ed-obsidian);
-            color: var(--ed-obsidian);
-            border-radius: 2px;
-            padding: 0.56rem 1.2rem;
-            font-size: 0.74rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            transition: all 0.18s ease;
-        }
-
-        .btn-editorial-outline:hover {
-            background-color: var(--ed-obsidian);
-            color: #F7F5F0;
-        }
-
-        .btn-icon-nav {
-            background: transparent;
-            border: 1px solid #3A3935;
-            color: #D9D4CA;
-            border-radius: 2px;
-            padding: 0.35rem 0.65rem;
-            font-size: 0.72rem;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            transition: all 0.18s ease;
-        }
-
-        .btn-icon-nav:hover {
-            border-color: #8D887D;
-            color: #FFFFFF;
-        }
-
-        /* Editorial Tables */
         .table-editorial {
             width: 100%;
             border-collapse: collapse;
-            font-variant-numeric: tabular-nums;
+            margin: 0;
+            font-size: 13.5px;
         }
 
         .table-editorial thead th {
             background-color: var(--ed-stone);
-            color: var(--ed-obsidian);
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.09em;
+            color: var(--ed-charcoal);
+            font-weight: 700;
+            font-size: 12px;
             text-transform: uppercase;
-            padding: 0.85rem 1rem;
+            letter-spacing: 0.04em;
+            padding: 0.8rem 1rem;
             border-bottom: 1px solid var(--ed-border);
             white-space: nowrap;
         }
 
         .table-editorial tbody td {
             padding: 0.8rem 1rem;
-            border-bottom: 1px solid #ECE7DC;
+            border-bottom: 1px solid #ECE9E2;
             vertical-align: middle;
-            color: var(--ed-obsidian);
+            color: var(--ed-ink);
         }
 
         .table-editorial tbody tr:hover {
-            background-color: #F4F0E7;
+            background-color: #FAF8F4;
         }
 
-        /* Forms & Inputs */
-        .form-control, .form-select {
-            background-color: #FFFFFF;
-            border: 1px solid #CFC9BC;
-            border-radius: 2px;
-            color: var(--ed-obsidian);
-            font-size: 0.86rem;
-            padding: 0.52rem 0.78rem;
+        .table-editorial tfoot th,
+        .table-editorial tfoot td {
+            padding: 0.8rem 1rem;
+            border-top: 1.5px solid var(--ed-border);
+            font-weight: 700;
         }
 
-        .form-control:focus, .form-select:focus {
-            border-color: var(--ed-olive);
-            box-shadow: 0 0 0 2px rgba(92, 98, 61, 0.14);
-        }
-
-        .form-label {
-            font-size: 0.73rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--ed-muted);
-            margin-bottom: 0.4rem;
-        }
-
-        /* Calm Status Pills */
-        .ed-pill {
+        /* Tombol & Badge */
+        .btn-olive {
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
-            padding: 0.28rem 0.7rem;
-            border-radius: 2px;
-            font-size: 0.72rem;
+            gap: 0.45rem;
+            background-color: var(--ed-olive);
+            color: #FFFFFF;
+            border: 1px solid var(--ed-olive);
+            padding: 0.6rem 1.15rem;
+            font-size: 13.5px;
             font-weight: 600;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.16s ease;
         }
 
-        .ed-pill-sage {
-            background-color: var(--ed-sage-bg);
-            color: var(--ed-sage-text);
+        .btn-olive:hover {
+            background-color: var(--ed-olive-hover);
+            color: #FFFFFF;
         }
 
-        .ed-pill-amber {
-            background-color: var(--ed-amber-bg);
-            color: var(--ed-amber-text);
+        .btn-editorial-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background-color: #FFFFFF;
+            color: var(--ed-charcoal);
+            border: 1px solid var(--ed-border);
+            padding: 0.55rem 1rem;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.16s ease;
         }
 
-        .ed-pill-clay {
-            background-color: var(--ed-clay-bg);
-            color: var(--ed-clay-text);
-        }
-
-        .ed-pill-stone {
+        .btn-editorial-outline:hover {
             background-color: var(--ed-stone);
             color: var(--ed-charcoal);
         }
 
-        /* Alerts & Reminders */
-        .ed-notice {
-            padding: 0.95rem 1.25rem;
-            border-radius: 2px;
-            border-left: 3px solid var(--ed-olive);
-            background-color: var(--ed-stone);
-            color: var(--ed-obsidian);
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
+        .ed-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.65rem;
+            font-size: 11.5px;
+            font-weight: 700;
+            border-radius: 999px;
+            letter-spacing: 0.02em;
         }
 
-        .ed-notice.reminder {
-            border-left-color: #9A7426;
-            background-color: var(--ed-amber-bg);
-            color: var(--ed-amber-text);
-        }
+        .ed-pill-sage { background-color: var(--ed-sage-bg); color: var(--ed-sage-text); }
+        .ed-pill-clay { background-color: var(--ed-clay-bg); color: var(--ed-clay-text); }
+        .ed-pill-amber { background-color: var(--ed-amber-bg); color: var(--ed-amber-text); }
+        .ed-pill-stone { background-color: var(--ed-stone); color: var(--ed-charcoal); }
 
-        .ed-notice.error {
-            border-left-color: #8E3730;
-            background-color: var(--ed-clay-bg);
-            color: var(--ed-clay-text);
-        }
-
-        .ed-container {
-            max-width: 1360px;
-            margin: 0 auto;
-            padding: 0 2rem 4rem;
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 1035;
         }
 
         @media (max-width: 991.98px) {
-            .ed-topbar-inner {
-                grid-template-columns: 1fr;
-                padding: 0.85rem 1rem;
-                text-align: center;
+            .ed-sidebar {
+                transform: translateX(-100%);
             }
-            .ed-nav-group.left, .ed-nav-group.right {
-                justify-content: center;
-                flex-wrap: wrap;
-                gap: 0.9rem;
+            .ed-sidebar.show {
+                transform: translateX(0);
             }
-            .ed-container {
-                padding: 0 1rem 3rem;
+            .sidebar-backdrop.show {
+                display: block;
+            }
+            .ed-main-wrapper {
+                margin-left: 0;
+            }
+            .ed-mobile-header {
+                display: flex;
+            }
+            .ed-content-container {
+                padding: 1.25rem 1rem 2.5rem;
             }
         }
     </style>
@@ -420,93 +466,135 @@
 </head>
 <body>
 @php
-    $navState = app(\App\Services\MilestoneGatekeeper::class)->getState();
-    $m2Open = (bool) $navState->m1_kriteria_valid;
-    $m3Open = $m2Open && (bool) $navState->m2_ahp_konsisten;
-    $m4Open = $m3Open && (bool) $navState->m3_alternatif_tervalidasi;
-    $m5Open = $m4Open && (bool) $navState->m4_saw_terhitung;
+    $milestones = app(\App\Services\MilestoneGatekeeper::class)->getMilestones();
+    $resetAction = \Illuminate\Support\Facades\Route::has('spk.reset')
+        ? route('spk.reset')
+        : url('/spk/reset');
 @endphp
 
-<header class="ed-topbar">
-    <div class="ed-topbar-inner">
-        <nav class="ed-nav-group left">
-            <a href="{{ route('spk.kriteria') }}" class="ed-nav-link {{ request()->routeIs('spk.kriteria') ? 'active' : '' }}">
-                01 Kriteria
-            </a>
-            <a href="{{ $m2Open ? route('spk.ahp') : '#' }}" class="ed-nav-link {{ request()->routeIs('spk.ahp') ? 'active' : '' }} {{ !$m2Open ? 'locked' : '' }}">
-                02 Pembobotan AHP
-            </a>
-            <a href="{{ $m3Open ? route('spk.alternatif') : '#' }}" class="ed-nav-link {{ request()->routeIs('spk.alternatif') ? 'active' : '' }} {{ !$m3Open ? 'locked' : '' }}">
-                03 Data Alternatif
-            </a>
-        </nav>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-        <a href="{{ route('spk.kriteria') }}" class="ed-brand">
-            Arsipa — SPK Hybrid AHP &amp; SAW
-        </a>
+<div class="app-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside class="ed-sidebar" id="edSidebar">
+        <div class="ed-sidebar-brand">
+            <span class="ed-brand-badge">SPK Hybrid AHP &amp; SAW</span>
+            <h2 class="ed-brand-title">Arsipa DSS</h2>
+            <div class="ed-brand-sub">Seleksi Siswa Eligible SNBP</div>
+        </div>
 
-        <div class="ed-nav-group right">
-            <a href="{{ $m4Open ? route('spk.perhitungan') : '#' }}" class="ed-nav-link {{ request()->routeIs('spk.perhitungan') ? 'active' : '' }} {{ !$m4Open ? 'locked' : '' }}">
-                04 Perhitungan SAW
-            </a>
-            <a href="{{ $m5Open ? route('spk.hasil') : '#' }}" class="ed-nav-link {{ request()->routeIs('spk.hasil') ? 'active' : '' }} {{ !$m5Open ? 'locked' : '' }}">
-                05 Hasil &amp; Evaluasi
-            </a>
+                <div class="ed-sidebar-section-label"></div>
+        <ul class="ed-nav-list" style="flex: 0 0 auto; margin-bottom: 0.25rem;">
+            <li>
+                <a href="{{ \Illuminate\Support\Facades\Route::has('spk.welcome') ? route('spk.welcome') : url('/spk/welcome') }}"
+                   class="ed-nav-link {{ (request()->routeIs('spk.welcome') || request()->is('/')) ? 'is-active' : '' }}">
+                    <span class="d-flex align-items-center gap-2 text-truncate">
+                        <span class="ed-nav-step"><i class="bx bx-home-alt-2"></i></span>
+                        <span class="text-truncate">Beranda</span>
+                    </span>
+                    <i class="bx bx-chevron-right fs-5 opacity-75"></i>
+                </a>
+            </li>
+        </ul>
 
-            <form action="{{ route('spk.reset') }}" method="POST" class="m-0"
-                  onsubmit="return confirm('Mulai dari awal? Seluruh data kriteria, bobot AHP, dan data alternatif saat ini akan dihapus.');">
+        <div class="ed-sidebar-section-label">Tahapan Keputusan</div>
+
+        <ul class="ed-nav-list">
+            @foreach($milestones as $m)
+                @php
+                    $isActive = request()->routeIs($m['route'] . '*');
+                    $isUnlocked = (bool) ($m['unlocked'] ?? false);
+                    $isCompleted = (bool) ($m['completed'] ?? false);
+                @endphp
+                <li>
+                    <a href="{{ $isUnlocked ? route($m['route']) : '#' }}"
+                       class="ed-nav-link {{ $isActive ? 'is-active' : '' }} {{ $isCompleted ? 'is-completed' : '' }} {{ !$isUnlocked ? 'is-locked' : '' }}"
+                       title="{{ $isUnlocked ? $m['title'] : 'Selesaikan tahap sebelumnya terlebih dahulu' }}">
+                        <span class="d-flex align-items-center gap-2 text-truncate">
+                            <span class="ed-nav-step">0{{ $m['step'] }}</span>
+                            <span class="text-truncate">{{ $m['title'] }}</span>
+                        </span>
+
+                        @if(!$isUnlocked)
+                            <i class="bx bx-lock-alt fs-6"></i>
+                        @elseif($isCompleted)
+                            <i class="bx bx-check-circle fs-5 {{ $isActive ? 'text-white' : 'text-success' }}"></i>
+                        @else
+                            <i class="bx bx-chevron-right fs-5 opacity-75"></i>
+                        @endif
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+
+        <div class="ed-sidebar-footer">
+            <form action="{{ $resetAction }}" method="POST" onsubmit="return confirm('Reset data alternatif dan perhitungan SAW saja? (Data kriteria dan bobot AHP tetap disimpan)');">
                 @csrf
-                <button type="submit" class="btn-icon-nav" title="Mulai dari Awal">
-                    <i class="bx bx-reset"></i> Reset
+                <button type="submit" class="btn-sidebar-reset">
+                    <i class="bx bx-refresh fs-5"></i> Reset Data SAW
                 </button>
             </form>
         </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="ed-main-wrapper">
+        <!-- Mobile Top Bar -->
+        <header class="ed-mobile-header">
+            <div class="fw-bold">Arsipa — SPK Hybrid AHP &amp; SAW</div>
+            <button type="button" class="btn btn-sm btn-outline-light" id="btnToggleSidebar">
+                <i class="bx bx-menu fs-4"></i>
+            </button>
+        </header>
+
+        <main class="ed-content-container">
+            @if(session('success'))
+                <div class="alert alert-success border-0 shadow-sm mb-4 d-flex align-items-center gap-2" role="alert">
+                    <i class="bx bx-check-circle fs-5"></i>
+                    <div>{{ session('success') }}</div>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger border-0 shadow-sm mb-4 d-flex align-items-center gap-2" role="alert">
+                    <i class="bx bx-error-circle fs-5"></i>
+                    <div>{{ session('error') }}</div>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="alert alert-danger border-0 shadow-sm mb-4" role="alert">
+                    <ul class="mb-0 ps-3">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @yield('content')
+        </main>
     </div>
-</header>
-
-<main class="ed-container">
-    @if(session('success'))
-        <div class="ed-notice mt-4">
-            <i class="bx bx-check-circle fs-5 mt-1"></i>
-            <div class="flex-grow-1">{{ session('success') }}</div>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="ed-notice error mt-4">
-            <i class="bx bx-error-circle fs-5 mt-1"></i>
-            <div class="flex-grow-1">{{ session('error') }}</div>
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="ed-notice error mt-4">
-            <i class="bx bx-error-circle fs-5 mt-1"></i>
-            <div>
-                <ul class="mb-0 ps-3">
-                    @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
-
-    @yield('content')
-</main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    if (typeof renderMathInElement === "function") {
-        renderMathInElement(document.body, {
-            delimiters: [
-                {left: '$$', right: '$$', display: true},
-                {left: '$', right: '$', display: false}
-            ]
+    const sidebar = document.getElementById('edSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const toggleBtn = document.getElementById('btnToggleSidebar');
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+            backdrop.classList.toggle('show');
         });
     }
-});
+    if (backdrop) {
+        backdrop.addEventListener('click', () => {
+            sidebar.classList.remove('show');
+            backdrop.classList.remove('show');
+        });
+    }
 </script>
 @stack('scripts')
 </body>
