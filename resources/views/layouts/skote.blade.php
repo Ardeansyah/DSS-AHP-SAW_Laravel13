@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8" />
     <title>@yield('title', 'SPK Hybrid AHP & SAW') — Arsipa</title>
@@ -9,7 +10,9 @@
     <!-- Google Fonts: Plus Jakarta Sans & Inter (Tegas, Bersih, Mudah Dibaca) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <!-- Bootstrap 5 & Boxicons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -19,10 +22,18 @@
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+                inlineMath: [
+                    ['$', '$'],
+                    ['\\(', '\\)']
+                ],
+                displayMath: [
+                    ['$$', '$$'],
+                    ['\\[', '\\]']
+                ]
             },
-            svg: { fontCache: 'global' }
+            svg: {
+                fontCache: 'global'
+            }
         };
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
@@ -428,10 +439,25 @@
             letter-spacing: 0.02em;
         }
 
-        .ed-pill-sage { background-color: var(--ed-sage-bg); color: var(--ed-sage-text); }
-        .ed-pill-clay { background-color: var(--ed-clay-bg); color: var(--ed-clay-text); }
-        .ed-pill-amber { background-color: var(--ed-amber-bg); color: var(--ed-amber-text); }
-        .ed-pill-stone { background-color: var(--ed-stone); color: var(--ed-charcoal); }
+        .ed-pill-sage {
+            background-color: var(--ed-sage-bg);
+            color: var(--ed-sage-text);
+        }
+
+        .ed-pill-clay {
+            background-color: var(--ed-clay-bg);
+            color: var(--ed-clay-text);
+        }
+
+        .ed-pill-amber {
+            background-color: var(--ed-amber-bg);
+            color: var(--ed-amber-text);
+        }
+
+        .ed-pill-stone {
+            background-color: var(--ed-stone);
+            color: var(--ed-charcoal);
+        }
 
         .sidebar-backdrop {
             display: none;
@@ -445,18 +471,23 @@
             .ed-sidebar {
                 transform: translateX(-100%);
             }
+
             .ed-sidebar.show {
                 transform: translateX(0);
             }
+
             .sidebar-backdrop.show {
                 display: block;
             }
+
             .ed-main-wrapper {
                 margin-left: 0;
             }
+
             .ed-mobile-header {
                 display: flex;
             }
+
             .ed-content-container {
                 padding: 1.25rem 1rem 2.5rem;
             }
@@ -464,138 +495,141 @@
     </style>
     @stack('styles')
 </head>
+
 <body>
-@php
-    $milestones = app(\App\Services\MilestoneGatekeeper::class)->getMilestones();
-    $resetAction = \Illuminate\Support\Facades\Route::has('spk.reset')
-        ? route('spk.reset')
-        : url('/spk/reset');
-@endphp
+    @php
+        $milestones = app(\App\Services\MilestoneGatekeeper::class)->getMilestones();
+        $resetAction = \Illuminate\Support\Facades\Route::has('spk.reset') ? route('spk.reset') : url('/spk/reset');
+    @endphp
 
-<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-<div class="app-shell">
-    <!-- Left Sidebar Navigation -->
-    <aside class="ed-sidebar" id="edSidebar">
-        <div class="ed-sidebar-brand">
-            <span class="ed-brand-badge">SPK Hybrid AHP &amp; SAW</span>
-            <h2 class="ed-brand-title">Arsipa DSS</h2>
-            <div class="ed-brand-sub">Seleksi Siswa Eligible SNBP</div>
-        </div>
+    <div class="app-shell">
+        <!-- Left Sidebar Navigation -->
+        <aside class="ed-sidebar" id="edSidebar">
+            <div class="ed-sidebar-brand">
+                <span class="ed-brand-badge">SPK Hybrid AHP &amp; SAW</span>
+                <h2 class="ed-brand-title">Ardina DSS</h2>
+                <div class="ed-brand-sub">Seleksi Siswa Eligible SNBP</div>
+            </div>
 
-                <div class="ed-sidebar-section-label"></div>
-        <ul class="ed-nav-list" style="flex: 0 0 auto; margin-bottom: 0.25rem;">
-            <li>
-                <a href="{{ \Illuminate\Support\Facades\Route::has('spk.welcome') ? route('spk.welcome') : url('/spk/welcome') }}"
-                   class="ed-nav-link {{ (request()->routeIs('spk.welcome') || request()->is('/')) ? 'is-active' : '' }}">
-                    <span class="d-flex align-items-center gap-2 text-truncate">
-                        <span class="ed-nav-step"><i class="bx bx-home-alt-2"></i></span>
-                        <span class="text-truncate">Beranda</span>
-                    </span>
-                    <i class="bx bx-chevron-right fs-5 opacity-75"></i>
-                </a>
-            </li>
-        </ul>
-
-        <div class="ed-sidebar-section-label">Tahapan Keputusan</div>
-
-        <ul class="ed-nav-list">
-            @foreach($milestones as $m)
-                @php
-                    $isActive = request()->routeIs($m['route'] . '*');
-                    $isUnlocked = (bool) ($m['unlocked'] ?? false);
-                    $isCompleted = (bool) ($m['completed'] ?? false);
-                @endphp
+            <div class="ed-sidebar-section-label"></div>
+            <ul class="ed-nav-list" style="flex: 0 0 auto; margin-bottom: 0.25rem;">
                 <li>
-                    <a href="{{ $isUnlocked ? route($m['route']) : '#' }}"
-                       class="ed-nav-link {{ $isActive ? 'is-active' : '' }} {{ $isCompleted ? 'is-completed' : '' }} {{ !$isUnlocked ? 'is-locked' : '' }}"
-                       title="{{ $isUnlocked ? $m['title'] : 'Selesaikan tahap sebelumnya terlebih dahulu' }}">
+                    <a href="{{ \Illuminate\Support\Facades\Route::has('spk.welcome') ? route('spk.welcome') : url('/spk/welcome') }}"
+                        class="ed-nav-link {{ request()->routeIs('spk.welcome') || request()->is('/') ? 'is-active' : '' }}">
                         <span class="d-flex align-items-center gap-2 text-truncate">
-                            <span class="ed-nav-step">0{{ $m['step'] }}</span>
-                            <span class="text-truncate">{{ $m['title'] }}</span>
+                            <span class="ed-nav-step"><i class="bx bx-home-alt-2"></i></span>
+                            <span class="text-truncate">Beranda</span>
                         </span>
-
-                        @if(!$isUnlocked)
-                            <i class="bx bx-lock-alt fs-6"></i>
-                        @elseif($isCompleted)
-                            <i class="bx bx-check-circle fs-5 {{ $isActive ? 'text-white' : 'text-success' }}"></i>
-                        @else
-                            <i class="bx bx-chevron-right fs-5 opacity-75"></i>
-                        @endif
+                        <i class="bx bx-chevron-right fs-5 opacity-75"></i>
                     </a>
                 </li>
-            @endforeach
-        </ul>
+            </ul>
 
-        <div class="ed-sidebar-footer">
-            <form action="{{ $resetAction }}" method="POST" onsubmit="return confirm('Reset data alternatif dan perhitungan SAW saja? (Data kriteria dan bobot AHP tetap disimpan)');">
-                @csrf
-                <button type="submit" class="btn-sidebar-reset">
-                    <i class="bx bx-refresh fs-5"></i> Reset Data SAW
+            <div class="ed-sidebar-section-label">Tahapan Keputusan</div>
+
+            <ul class="ed-nav-list">
+                @foreach ($milestones as $m)
+                    @php
+                        $isActive = request()->routeIs($m['route'] . '*');
+                        $isUnlocked = (bool) ($m['unlocked'] ?? false);
+                        $isCompleted = (bool) ($m['completed'] ?? false);
+                    @endphp
+                    <li>
+                        <a href="{{ $isUnlocked ? route($m['route']) : '#' }}"
+                            class="ed-nav-link {{ $isActive ? 'is-active' : '' }} {{ $isCompleted ? 'is-completed' : '' }} {{ !$isUnlocked ? 'is-locked' : '' }}"
+                            title="{{ $isUnlocked ? $m['title'] : 'Selesaikan tahap sebelumnya terlebih dahulu' }}">
+                            <span class="d-flex align-items-center gap-2 text-truncate">
+                                <span class="ed-nav-step">0{{ $m['step'] }}</span>
+                                <span class="text-truncate">{{ $m['title'] }}</span>
+                            </span>
+
+                            @if (!$isUnlocked)
+                                <i class="bx bx-lock-alt fs-6"></i>
+                            @elseif($isCompleted)
+                                <i class="bx bx-check-circle fs-5 {{ $isActive ? 'text-white' : 'text-success' }}"></i>
+                            @else
+                                <i class="bx bx-chevron-right fs-5 opacity-75"></i>
+                            @endif
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+
+            <div class="ed-sidebar-footer">
+                <form action="{{ $resetAction }}" method="POST"
+                    onsubmit="return confirm('Reset data alternatif dan perhitungan SAW saja? (Data kriteria dan bobot AHP tetap disimpan)');">
+                    @csrf
+                    <button type="submit" class="btn-sidebar-reset">
+                        <i class="bx bx-refresh fs-5"></i> Reset Data SAW
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="ed-main-wrapper">
+            <!-- Mobile Top Bar -->
+            <header class="ed-mobile-header">
+                <div class="fw-bold">Arsipa — SPK Hybrid AHP &amp; SAW</div>
+                <button type="button" class="btn btn-sm btn-outline-light" id="btnToggleSidebar">
+                    <i class="bx bx-menu fs-4"></i>
                 </button>
-            </form>
+            </header>
+
+            <main class="ed-content-container">
+                @if (session('success'))
+                    <div class="alert alert-success border-0 shadow-sm mb-4 d-flex align-items-center gap-2"
+                        role="alert">
+                        <i class="bx bx-check-circle fs-5"></i>
+                        <div>{{ session('success') }}</div>
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="alert alert-danger border-0 shadow-sm mb-4 d-flex align-items-center gap-2"
+                        role="alert">
+                        <i class="bx bx-error-circle fs-5"></i>
+                        <div>{{ session('error') }}</div>
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger border-0 shadow-sm mb-4" role="alert">
+                        <ul class="mb-0 ps-3">
+                            @foreach ($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                @yield('content')
+            </main>
         </div>
-    </aside>
-
-    <!-- Main Content Area -->
-    <div class="ed-main-wrapper">
-        <!-- Mobile Top Bar -->
-        <header class="ed-mobile-header">
-            <div class="fw-bold">Arsipa — SPK Hybrid AHP &amp; SAW</div>
-            <button type="button" class="btn btn-sm btn-outline-light" id="btnToggleSidebar">
-                <i class="bx bx-menu fs-4"></i>
-            </button>
-        </header>
-
-        <main class="ed-content-container">
-            @if(session('success'))
-                <div class="alert alert-success border-0 shadow-sm mb-4 d-flex align-items-center gap-2" role="alert">
-                    <i class="bx bx-check-circle fs-5"></i>
-                    <div>{{ session('success') }}</div>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="alert alert-danger border-0 shadow-sm mb-4 d-flex align-items-center gap-2" role="alert">
-                    <i class="bx bx-error-circle fs-5"></i>
-                    <div>{{ session('error') }}</div>
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="alert alert-danger border-0 shadow-sm mb-4" role="alert">
-                    <ul class="mb-0 ps-3">
-                        @foreach($errors->all() as $err)
-                            <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            @yield('content')
-        </main>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    const sidebar = document.getElementById('edSidebar');
-    const backdrop = document.getElementById('sidebarBackdrop');
-    const toggleBtn = document.getElementById('btnToggleSidebar');
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const sidebar = document.getElementById('edSidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const toggleBtn = document.getElementById('btnToggleSidebar');
 
-    if (toggleBtn) {
-        toggleBtn.addEventListener('click', () => {
-            sidebar.classList.toggle('show');
-            backdrop.classList.toggle('show');
-        });
-    }
-    if (backdrop) {
-        backdrop.addEventListener('click', () => {
-            sidebar.classList.remove('show');
-            backdrop.classList.remove('show');
-        });
-    }
-</script>
-@stack('scripts')
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+                backdrop.classList.toggle('show');
+            });
+        }
+        if (backdrop) {
+            backdrop.addEventListener('click', () => {
+                sidebar.classList.remove('show');
+                backdrop.classList.remove('show');
+            });
+        }
+    </script>
+    @stack('scripts')
 </body>
+
 </html>
