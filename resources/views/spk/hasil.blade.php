@@ -184,7 +184,7 @@ function renderRanking() {
 
     const normWeights = {};
     kriterias.forEach(k => {
-        const w = totalRaw > 0 ? Number((rawMap[k.id] / totalRaw).toFixed(4)) : 0;
+        const w = totalRaw > 0 ? (rawMap[k.id] / totalRaw) : 0;
         normWeights[k.id] = w;
         const lbl = document.getElementById(`sim-label-${k.id}`);
         if (lbl) lbl.textContent = fmtId(w);
@@ -194,7 +194,7 @@ function renderRanking() {
         let simSkor = 0;
         kriterias.forEach(k => {
             const rVal = Number(Number((item.norm && item.norm[k.id]) || 0).toFixed(4));
-            simSkor += Number((rVal * normWeights[k.id]).toFixed(4));
+            simSkor += (rVal * normWeights[k.id]);
         });
         return {
             ...item,
