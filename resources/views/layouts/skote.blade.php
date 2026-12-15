@@ -509,7 +509,7 @@
         <aside class="ed-sidebar" id="edSidebar">
             <div class="ed-sidebar-brand">
                 <span class="ed-brand-badge">SPK Hybrid AHP &amp; SAW</span>
-                <h2 class="ed-brand-title">Ardina DSS</h2>
+                <h2 class="ed-brand-title">RIRA DSS</h2>
                 <div class="ed-brand-sub">Seleksi Siswa Eligible SNBP</div>
             </div>
 
@@ -572,7 +572,7 @@
         <div class="ed-main-wrapper">
             <!-- Mobile Top Bar -->
             <header class="ed-mobile-header">
-                <div class="fw-bold">Arsipa — SPK Hybrid AHP &amp; SAW</div>
+                <div class="fw-bold">RIRA — SPK Hybrid AHP &amp; SAW</div>
                 <button type="button" class="btn btn-sm btn-outline-light" id="btnToggleSidebar">
                     <i class="bx bx-menu fs-4"></i>
                 </button>
